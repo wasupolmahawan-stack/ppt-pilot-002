@@ -64,7 +64,7 @@
                 </div>
                 <div id="landing-sync-badge" class="text-[10px] bg-white/15 border border-white/20 px-2.5 py-1 rounded-full flex items-center gap-1.5 whitespace-nowrap">
                     <span class="w-1.5 h-1.5 bg-amber-300 rounded-full"></span>
-                    <span>สำรองในเครื่อง</span>
+                    <span>กำลังเชื่อมต่อ...</span>
                 </div>
             </div>
 
@@ -83,8 +83,8 @@
                     <div class="flex items-start gap-2.5">
                         <div class="text-blue-600 mt-0.5"><i data-lucide="database" class="w-4 h-4"></i></div>
                         <div>
-                            <h3 class="text-xs font-bold text-slate-800">ฐานข้อมูลกลาง (ซิงค์ข้ามเครื่อง)</h3>
-                            <p id="db-config-status-text" class="text-[10px] text-slate-500 mt-0.5">ยังไม่ตั้งค่ากุญแจคลาวด์ • กำลังใช้โหมดสำรองในเครื่อง</p>
+                            <h3 class="text-xs font-bold text-slate-800">ฐานข้อมูลกลาง (ppt-pilot-01)</h3>
+                            <p id="db-config-status-text" class="text-[10px] text-slate-500 mt-0.5">กำลังเชื่อมต่อฐานข้อมูลกลางอัตโนมัติ...</p>
                         </div>
                     </div>
                     <button onclick="openModal('modal-db-config')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs px-3.5 py-2 rounded-xl shrink-0 transition">
@@ -133,8 +133,8 @@
                             <i data-lucide="truck" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="text-sm font-bold text-slate-800">คนขับรถ PPT (บล 4821)</h3>
-                            <p class="text-[11px] text-slate-500">บันทึกเติมน้ำมัน • ถ่ายรูปส่งของ • จัดการร้านค้า</p>
+                            <h3 class="text-sm font-bold text-slate-800">คนขับรถ PPT</h3>
+                            <p class="text-[11px] text-slate-500">แชร์ GPS • บันทึกเติมน้ำมัน • ถ่ายรูปส่งของ</p>
                         </div>
                     </div>
                     <div class="flex gap-2">
@@ -148,379 +148,370 @@
             </div>
         </div>
 
-        <!-- ==================== ส่วนหน้าแอปหลัก (ซ่อนไว้จนกว่าจะเข้าจากหน้าแรก) ==================== -->
+        <!-- ==================== ส่วนหน้าแอปหลัก ==================== -->
         <div id="app-shell" class="hidden flex-1 flex flex-col min-h-screen sm:min-h-[844px] relative">
-        <!-- ส่วนหัว (Header) โทนสีฟ้า-ขาว -->
-        <header class="bg-gradient-to-r from-blue-700 to-blue-500 text-white px-5 pt-6 pb-4 rounded-b-3xl shadow-md z-20">
-            <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2.5">
-                    <button onclick="backToLanding()" title="กลับหน้าแรก" class="bg-white/20 hover:bg-white/30 text-white p-2 rounded-xl transition">
-                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                    </button>
-                    <div class="bg-white text-blue-700 font-bold text-lg w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">
-                        PPT
-                    </div>
-                    <div>
-                        <h1 class="font-bold text-base leading-tight">Phanpattana Transport</h1>
-                        <p class="text-xs text-blue-100">ระบบติดตามพัสดุ & จัดการรอบรถ</p>
-                    </div>
-                </div>
-                <div id="sync-status" class="text-[10px] bg-white/20 px-2.5 py-1 rounded-full flex items-center gap-1">
-                    <span class="w-2 h-2 bg-green-300 rounded-full animate-pulse"></span>
-                    ออนไลน์
-                </div>
-            </div>
-
-            <!-- แท็บสลับโหมด: ลูกค้า / เสมียน / คนขับรถ -->
-            <div class="bg-blue-800/40 p-1 rounded-xl flex gap-1">
-                <button id="tab-customer" onclick="requestSwitchMode('customer')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white text-blue-700 shadow transition flex items-center justify-center gap-1">
-                    <i data-lucide="package" class="w-3.5 h-3.5"></i>
-                    <span>ลูกค้า</span>
-                </button>
-                <button id="tab-clerk" onclick="requestSwitchMode('clerk')" class="flex-1 py-2 rounded-lg text-xs font-semibold text-blue-100 hover:text-white transition flex items-center justify-center gap-1">
-                    <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
-                    <span>เสมียน</span>
-                </button>
-                <button id="tab-driver" onclick="requestSwitchMode('driver')" class="flex-1 py-2 rounded-lg text-xs font-semibold text-blue-100 hover:text-white transition flex items-center justify-center gap-1">
-                    <i data-lucide="truck" class="w-3.5 h-3.5"></i>
-                    <span>คนขับรถ</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- พื้นที่เนื้อหาหลัก -->
-        <main class="flex-1 overflow-y-auto no-scrollbar pb-24 bg-slate-50">
-            
-            <!-- ==================== 1. มุมมองลูกค้า (เข้าได้ทันที) ==================== -->
-            <div id="view-customer" class="p-4 space-y-4">
-                
-                <!-- ค้นหาพัสดุ / ร้านค้า -->
-                <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-100">
-                    <label class="text-xs font-semibold text-slate-500 mb-1.5 block">ค้นหาชื่อร้านค้า หรือ เลขรอบรถ</label>
-                    <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-                            <input id="cust-search-input" type="text" placeholder="เช่น ร้านเจริญค้าส่ง หรือ กข 1234" 
-                                class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                        <button onclick="renderCustomerView()" class="bg-blue-600 text-white px-4 rounded-xl text-xs font-semibold">ค้นหา</button>
-                    </div>
-                </div>
-
-                <!-- แผนที่ GPS เรียลไทม์ (ตำแหน่งรถ + ตำแหน่งลูกค้า) -->
-                <div class="bg-white rounded-2xl shadow-sm border border-blue-100 overflow-hidden">
-                    <div class="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center">
-                        <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                            <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                            ตำแหน่งรถขนส่ง PPT แบบเรียลไทม์
-                        </span>
-                        <button onclick="locateMyPosition('customer')" class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2.5 py-1 rounded-full flex items-center gap-1 active:scale-95 transition">
-                            <i data-lucide="crosshair" class="w-3 h-3"></i>ตำแหน่งฉัน
+            <!-- ส่วนหัว (Header) -->
+            <header class="bg-gradient-to-r from-blue-700 to-blue-500 text-white px-5 pt-6 pb-4 rounded-b-3xl shadow-md z-20">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="backToLanding()" title="กลับหน้าแรก" class="bg-white/20 hover:bg-white/30 text-white p-2 rounded-xl transition">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
                         </button>
+                        <div class="bg-white text-blue-700 font-bold text-lg w-10 h-10 rounded-xl flex items-center justify-center shadow-sm">
+                            PPT
+                        </div>
+                        <div>
+                            <h1 class="font-bold text-base leading-tight">Phanpattana Transport</h1>
+                            <p class="text-xs text-blue-100">ระบบติดตามพัสดุ & จัดการรอบรถ</p>
+                        </div>
                     </div>
-                    <div id="customer-map" class="h-56 w-full bg-slate-100"></div>
-                    <div id="customer-gps-legend" class="px-3 py-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-600 flex flex-wrap gap-1.5">
-                        <span class="text-slate-400">ยังไม่มีรถที่เปิดแชร์ตำแหน่ง GPS</span>
-                    </div>
-                </div>
-
-                <!-- รายการรอบส่งสินค้าสำหรับลูกค้า -->
-                <div class="space-y-3">
-                    <h3 class="text-xs font-bold text-slate-600 px-1">สถานะการจัดส่งของคุณ</h3>
-                    <div id="customer-trips-list" class="space-y-3">
-                        <!-- เรนเดอร์ด้วย JS -->
-                    </div>
-                </div>
-
-                <!-- ให้ดาวคนขับแต่ละคน -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-3">
-                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                        <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
-                        ให้คะแนนดาวพนักงานขับรถ
-                    </h3>
-                    <div id="customer-driver-rating-list" class="space-y-2.5">
-                        <!-- เรนเดอร์ด้วย JS -->
+                    <div id="sync-status" class="text-[10px] bg-white/20 px-2.5 py-1 rounded-full flex items-center gap-1">
+                        <span class="w-2 h-2 bg-green-300 rounded-full animate-pulse"></span>
+                        ออนไลน์
                     </div>
                 </div>
 
-            </div>
-
-            <!-- ==================== 2. มุมมองเสมียน (ต้องใส่ PIN) ==================== -->
-            <div id="view-clerk" class="p-4 space-y-4 hidden">
-                
-                <!-- แถบเมนูย่อยในระบบเสมียน: แยกหน้าจัดการข้อมูล กับ หน้าติดตามรถ GPS -->
-                <div class="bg-blue-100/80 p-1 rounded-2xl flex gap-1">
-                    <button id="clerk-subtab-manage" onclick="switchClerkSubTab('manage')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white text-blue-700 shadow-sm transition flex items-center justify-center gap-1.5">
+                <!-- แท็บสลับโหมด: ลูกค้า / เสมียน / คนขับรถ -->
+                <div class="bg-blue-800/40 p-1 rounded-xl flex gap-1">
+                    <button id="tab-customer" onclick="requestSwitchMode('customer')" class="flex-1 py-2 rounded-lg text-xs font-semibold bg-white text-blue-700 shadow transition flex items-center justify-center gap-1">
+                        <i data-lucide="package" class="w-3.5 h-3.5"></i>
+                        <span>ลูกค้า</span>
+                    </button>
+                    <button id="tab-clerk" onclick="requestSwitchMode('clerk')" class="flex-1 py-2 rounded-lg text-xs font-semibold text-blue-100 hover:text-white transition flex items-center justify-center gap-1">
                         <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
-                        <span>จัดการรอบรถ &amp; ข้อมูล</span>
+                        <span>เสมียน</span>
                     </button>
-                    <button id="clerk-subtab-gps" onclick="switchClerkSubTab('gps')" class="flex-1 py-2 rounded-xl text-xs font-bold text-blue-700/70 hover:text-blue-700 transition flex items-center justify-center gap-1.5">
-                        <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
-                        <span>ติดตามรถ (GPS)</span>
+                    <button id="tab-driver" onclick="requestSwitchMode('driver')" class="flex-1 py-2 rounded-lg text-xs font-semibold text-blue-100 hover:text-white transition flex items-center justify-center gap-1">
+                        <i data-lucide="truck" class="w-3.5 h-3.5"></i>
+                        <span>คนขับรถ</span>
                     </button>
                 </div>
+            </header>
 
-                <!-- หน้าย่อย 2.1: จัดการรอบรถ & ข้อมูล -->
-                <div id="clerk-panel-manage" class="space-y-4">
+            <!-- พื้นที่เนื้อหาหลัก -->
+            <main class="flex-1 overflow-y-auto no-scrollbar pb-24 bg-slate-50">
                 
-                <!-- จัดการรายชื่อคนขับ & ร้านค้า (พิมพ์บันทึกแล้วติ๊กถูกได้) -->
-                <div class="grid grid-cols-2 gap-3">
-                    <button onclick="openModal('modal-add-driver')" class="bg-blue-600 text-white p-3 rounded-2xl shadow-sm flex flex-col items-center gap-1 active:scale-95 transition">
-                        <i data-lucide="user-plus" class="w-5 h-5"></i>
-                        <span class="text-xs font-bold">เพิ่มชื่อคนขับ</span>
-                    </button>
-                    <button onclick="openModal('modal-add-shop')" class="bg-sky-600 text-white p-3 rounded-2xl shadow-sm flex flex-col items-center gap-1 active:scale-95 transition">
-                        <i data-lucide="store" class="w-5 h-5"></i>
-                        <span class="text-xs font-bold">เพิ่มชื่อร้านค้า</span>
-                    </button>
-                </div>
-
-                <!-- ฟอร์มเพิ่มรอบรถ -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-3">
-                    <h3 class="text-sm font-bold text-blue-900 flex items-center gap-1.5">
-                        <i data-lucide="calendar-plus" class="w-4 h-4 text-blue-600"></i>
-                        เพิ่มรอบรถขนส่งใหม่
-                    </h3>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[11px] font-semibold text-slate-600">เวลาออกรถ</label>
-                            <input id="trip-time" type="time" value="08:30" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="text-[11px] font-semibold text-slate-600">ทะเบียนรถ</label>
-                            <input id="trip-vehicle" type="text" placeholder="เช่น บล 4821" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                        </div>
-                    </div>
-
-                    <!-- เลือกคนขับ (ติ๊กถูก / Radio) -->
-                    <div>
-                        <label class="text-[11px] font-semibold text-slate-600">เลือกคนขับรถ</label>
-                        <input id="clerk-search-driver" type="text" oninput="renderClerkView()" placeholder="พิมพ์ค้นหาชื่อคนขับ..." class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
-                        <div id="clerk-select-driver" class="mt-1.5 grid grid-cols-2 gap-1.5 max-h-24 overflow-y-auto">
-                            <!-- เรนเดอร์ด้วย JS -->
-                        </div>
-                    </div>
-
-                    <!-- รายการสินค้า -->
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[11px] font-semibold text-slate-600">ชนิดสินค้า</label>
-                            <input id="trip-item-type" type="text" placeholder="เช่น น้ำดื่ม, ข้าวสาร" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="text-[11px] font-semibold text-slate-600">จำนวนสินค้า</label>
-                            <input id="trip-item-qty" type="text" placeholder="เช่น 20 แพ็ค, 10 กระสอบ" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="text-[11px] font-semibold text-slate-600">ราคาค่าขนส่ง (บาท)</label>
-                        <input id="trip-fee" type="number" placeholder="เช่น 850" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                    </div>
-
-                    <!-- เลือกร้านค้าที่จะส่ง (ติ๊กถูกหลายร้านได้) -->
-                    <div>
-                        <label class="text-[11px] font-semibold text-slate-600">ติ๊กเลือกร้านค้าที่จะจัดส่ง</label>
-                        <input id="clerk-search-shop" type="text" oninput="renderClerkView()" placeholder="พิมพ์ค้นหาชื่อร้านค้า..." class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
-                        <div id="clerk-select-shops" class="mt-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5 max-h-28 overflow-y-auto space-y-1">
-                            <!-- เรนเดอร์ด้วย JS -->
-                        </div>
-                    </div>
-
-                    <button onclick="createTrip()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold shadow transition active:scale-95">
-                        บันทึกและเพิ่มรอบรถ
-                    </button>
-                </div>
-
-                <!-- ติดตามรอบรถ & สถานะการส่งแต่ละร้าน -->
-                <div class="space-y-2.5">
-                    <h3 class="text-xs font-bold text-slate-600 px-1">ติดตามรอบรถ & ร้านค้าที่ส่งแล้ว</h3>
-                    <div id="clerk-trips-list" class="space-y-3">
-                        <!-- เรนเดอร์ด้วย JS -->
-                    </div>
-                </div>
-
-                <!-- ดูบันทึกการเติมน้ำมันของคนขับ -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2.5">
-                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                        <i data-lucide="fuel" class="w-4 h-4 text-blue-600"></i>
-                        บันทึกการเติมน้ำมันของคนขับ
-                    </h3>
-                    <div id="clerk-fuel-list" class="space-y-2">
-                        <!-- เรนเดอร์ด้วย JS -->
-                    </div>
-                </div>
-                </div> <!-- ปิด #clerk-panel-manage -->
-
-                <!-- หน้าย่อย 2.2: ติดตามรถ (GPS เฉพาะเสมียน) -->
-                <div id="clerk-panel-gps" class="space-y-3 hidden">
-                    <div class="bg-white rounded-2xl shadow-sm border border-blue-200 overflow-hidden">
-                        <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
-                            <div>
-                                <h3 class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
-                                    <i data-lucide="radio" class="w-4 h-4 text-green-600 animate-pulse"></i>
-                                    แผนที่ติดตามรถ PPT แบบเรียลไทม์
-                                </h3>
-                                <p class="text-[10px] text-slate-500 mt-0.5">แสดงตำแหน่งล่าสุดจากโทรศัพท์คนขับ</p>
+                <!-- ==================== 1. มุมมองลูกค้า ==================== -->
+                <div id="view-customer" class="p-4 space-y-4">
+                    <!-- ค้นหาชื่อร้านค้า (แนะนำชื่อร้านค้าอัตโนมัติ) -->
+                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-100 relative">
+                        <label class="text-xs font-semibold text-slate-600 mb-1.5 block">ค้นหาชื่อร้านค้าของคุณ (พิมพ์บางส่วนได้)</label>
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                                <input id="cust-search-input" type="text" autocomplete="off"
+                                    oninput="onCustomerSearchInput()"
+                                    onfocus="onCustomerSearchInput()"
+                                    placeholder="เช่น เจริญ, ป้าศรี, รุ่งเรือง..." 
+                                    class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </div>
-                            <button onclick="locateMyPosition('clerk')" class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2.5 py-1.5 rounded-full flex items-center gap-1 active:scale-95 transition">
+                            <button onclick="handleCustomerSearchButton()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 rounded-xl text-xs font-semibold transition active:scale-95">ค้นหา</button>
+                        </div>
+
+                        <!-- รายการร้านค้าแนะนำจากการประมวลผล -->
+                        <div id="cust-shop-suggestions" class="hidden mt-2 bg-white border border-blue-100 rounded-xl shadow-lg overflow-hidden divide-y divide-slate-100 max-h-48 overflow-y-auto z-30"></div>
+
+                        <!-- แถบแสดงร้านค้าที่เลือกอยู่ -->
+                        <div id="cust-selected-shop-bar" class="hidden mt-2.5 bg-blue-50 border border-blue-200 px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <i data-lucide="store" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+                                <span class="text-[11px] text-slate-600">กำลังดูสินค้าของ:</span>
+                                <span id="cust-selected-shop-name" class="text-xs font-bold text-blue-800 truncate"></span>
+                            </div>
+                            <button onclick="clearCustomerShopSelection()" class="text-[10px] bg-white border border-blue-200 text-blue-700 font-bold px-2.5 py-1 rounded-lg shrink-0 hover:bg-blue-100 transition">
+                                เปลี่ยนร้าน
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- แผนที่ GPS เรียลไทม์ -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-blue-100 overflow-hidden">
+                        <div class="px-4 py-2.5 border-b border-slate-100 flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                                ตำแหน่งรถขนส่ง PPT แบบเรียลไทม์
+                            </span>
+                            <button onclick="locateMyPosition('customer')" class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2.5 py-1 rounded-full flex items-center gap-1 active:scale-95 transition">
                                 <i data-lucide="crosshair" class="w-3 h-3"></i>ตำแหน่งฉัน
                             </button>
                         </div>
-                        <div id="clerk-map" class="h-80 w-full bg-slate-100"></div>
-                        <div id="clerk-gps-legend" class="px-3 py-2.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-600 flex flex-wrap gap-1.5">
+                        <div id="customer-map" class="h-56 w-full bg-slate-100"></div>
+                        <div id="customer-gps-legend" class="px-3 py-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-600 flex flex-wrap gap-1.5">
                             <span class="text-slate-400">ยังไม่มีรถที่เปิดแชร์ตำแหน่ง GPS</span>
                         </div>
                     </div>
 
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
-                        <div class="flex justify-between items-center">
-                            <h4 class="text-xs font-bold text-slate-800">รายการรถที่กำลังส่งสัญญาณ GPS</h4>
-                            <button onclick="refreshGpsFromStorage(true)" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
-                                <i data-lucide="refresh-cw" class="w-3 h-3"></i>รีเฟรช
+                    <!-- รายการรอบส่งสินค้าสำหรับลูกค้า (แสดงเฉพาะร้านที่เลือก) -->
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-bold text-slate-600 px-1">สถานะการจัดส่งของคุณ</h3>
+                        <div id="customer-trips-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- ให้ดาวคนขับแต่ละคน -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-3">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i data-lucide="star" class="w-4 h-4 text-amber-400 fill-amber-400"></i>
+                            ให้คะแนนดาวพนักงานขับรถ
+                        </h3>
+                        <div id="customer-driver-rating-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- ==================== 2. มุมมองเสมียน ==================== -->
+                <div id="view-clerk" class="p-4 space-y-4 hidden">
+                    <!-- แถบเมนูย่อยในระบบเสมียน -->
+                    <div class="bg-blue-100/80 p-1 rounded-2xl flex gap-1">
+                        <button id="clerk-subtab-manage" onclick="switchClerkSubTab('manage')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white text-blue-700 shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+                            <span>จัดการรอบรถ &amp; ข้อมูล</span>
+                        </button>
+                        <button id="clerk-subtab-gps" onclick="switchClerkSubTab('gps')" class="flex-1 py-2 rounded-xl text-xs font-bold text-blue-700/70 hover:text-blue-700 transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                            <span>ติดตามรถ (GPS)</span>
+                        </button>
+                    </div>
+
+                    <!-- หน้าย่อย 2.1: จัดการรอบรถ & ข้อมูล -->
+                    <div id="clerk-panel-manage" class="space-y-4">
+                        <!-- ปุ่มเพิ่มข้อมูลหลัก -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="openModal('modal-add-driver')" class="bg-blue-600 text-white p-2.5 rounded-2xl shadow-sm flex flex-col items-center gap-1 active:scale-95 transition">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                <span class="text-[11px] font-bold">เพิ่มคนขับ</span>
+                            </button>
+                            <button onclick="openModal('modal-add-vehicle')" class="bg-indigo-600 text-white p-2.5 rounded-2xl shadow-sm flex flex-col items-center gap-1 active:scale-95 transition">
+                                <i data-lucide="truck" class="w-4 h-4"></i>
+                                <span class="text-[11px] font-bold">เพิ่มข้อมูลรถ</span>
+                            </button>
+                            <button onclick="openModal('modal-add-shop')" class="bg-sky-600 text-white p-2.5 rounded-2xl shadow-sm flex flex-col items-center gap-1 active:scale-95 transition">
+                                <i data-lucide="store" class="w-4 h-4"></i>
+                                <span class="text-[11px] font-bold">เพิ่มร้านค้า</span>
                             </button>
                         </div>
-                        <div id="clerk-gps-vehicle-list" class="space-y-1.5">
-                            <!-- เรนเดอร์ด้วย JS -->
+
+                        <!-- ฟอร์มเพิ่มรอบรถ -->
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-3">
+                            <h3 class="text-sm font-bold text-blue-900 flex items-center gap-1.5">
+                                <i data-lucide="calendar-plus" class="w-4 h-4 text-blue-600"></i>
+                                เพิ่มรอบรถขนส่งใหม่
+                            </h3>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-600">เวลาออกรถ</label>
+                                <input id="trip-time" type="time" value="08:30" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                            </div>
+
+                            <!-- เลือกชนิดรถและทะเบียนรถ -->
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-600">เลือกชนิดรถและทะเบียนรถ</label>
+                                <input id="clerk-search-vehicle" type="text" oninput="renderClerkView()" placeholder="พิมพ์ค้นหาชนิดรถหรือทะเบียน..." class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <div id="clerk-select-vehicle" class="mt-1.5 grid grid-cols-1 gap-1.5 max-h-28 overflow-y-auto"></div>
+                            </div>
+
+                            <!-- เลือกคนขับ -->
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-600">เลือกคนขับรถ</label>
+                                <input id="clerk-search-driver" type="text" oninput="renderClerkView()" placeholder="พิมพ์ค้นหาชื่อคนขับ..." class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <div id="clerk-select-driver" class="mt-1.5 grid grid-cols-2 gap-1.5 max-h-24 overflow-y-auto"></div>
+                            </div>
+
+                            <!-- รายการสินค้า -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">ชนิดสินค้า</label>
+                                    <input id="trip-item-type" type="text" placeholder="เช่น น้ำดื่ม, ข้าวสาร" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                                </div>
+                                <div>
+                                    <label class="text-[11px] font-semibold text-slate-600">จำนวนสินค้า</label>
+                                    <input id="trip-item-qty" type="text" placeholder="เช่น 20 แพ็ค" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-600">ราคาค่าขนส่ง (บาท)</label>
+                                <input id="trip-fee" type="number" placeholder="เช่น 850" class="w-full mt-1 px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                            </div>
+
+                            <!-- เลือกร้านค้า -->
+                            <div>
+                                <label class="text-[11px] font-semibold text-slate-600">ติ๊กเลือกร้านค้าที่จะจัดส่ง</label>
+                                <input id="clerk-search-shop" type="text" oninput="renderClerkView()" placeholder="พิมพ์ค้นหาชื่อร้านค้า..." class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
+                                <div id="clerk-select-shops" class="mt-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5 max-h-28 overflow-y-auto space-y-1"></div>
+                            </div>
+
+                            <button onclick="createTrip()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold shadow transition active:scale-95">
+                                บันทึกและเพิ่มรอบรถ
+                            </button>
+                        </div>
+
+                        <!-- ติดตามรอบรถ & สถานะการส่งแต่ละร้าน -->
+                        <div class="space-y-2.5">
+                            <h3 class="text-xs font-bold text-slate-600 px-1">ติดตามรอบรถ & ร้านค้าที่ส่งแล้ว</h3>
+                            <div id="clerk-trips-list" class="space-y-3"></div>
+                        </div>
+
+                        <!-- ดูบันทึกการเติมน้ำมันของคนขับ -->
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 space-y-2.5">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="fuel" class="w-4 h-4 text-blue-600"></i>
+                                บันทึกการเติมน้ำมันของคนขับ
+                            </h3>
+                            <div id="clerk-fuel-list" class="space-y-2"></div>
                         </div>
                     </div>
-                </div> <!-- ปิด #clerk-panel-gps -->
 
-            </div>
+                    <!-- หน้าย่อย 2.2: ติดตามรถ (GPS เฉพาะเสมียน) -->
+                    <div id="clerk-panel-gps" class="space-y-3 hidden">
+                        <div class="bg-white rounded-2xl shadow-sm border border-blue-200 overflow-hidden">
+                            <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
+                                <div>
+                                    <h3 class="text-xs font-bold text-blue-900 flex items-center gap-1.5">
+                                        <i data-lucide="radio" class="w-4 h-4 text-green-600 animate-pulse"></i>
+                                        แผนที่ติดตามรถ PPT แบบเรียลไทม์
+                                    </h3>
+                                    <p class="text-[10px] text-slate-500 mt-0.5">แสดงตำแหน่งล่าสุดจากโทรศัพท์คนขับ</p>
+                                </div>
+                                <button onclick="locateMyPosition('clerk')" class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2.5 py-1.5 rounded-full flex items-center gap-1 active:scale-95 transition">
+                                    <i data-lucide="crosshair" class="w-3 h-3"></i>ตำแหน่งฉัน
+                                </button>
+                            </div>
+                            <div id="clerk-map" class="h-80 w-full bg-slate-100"></div>
+                            <div id="clerk-gps-legend" class="px-3 py-2.5 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-600 flex flex-wrap gap-1.5">
+                                <span class="text-slate-400">ยังไม่มีรถที่เปิดแชร์ตำแหน่ง GPS</span>
+                            </div>
+                        </div>
 
-            <!-- ==================== 3. มุมมองคนขับรถ (ต้องใส่ PIN) ==================== -->
-            <div id="view-driver" class="p-4 space-y-4 hidden">
-                
-                <!-- เลือกชื่อตัวเอง (สำหรับคนขับ) -->
-                <div class="bg-gradient-to-r from-blue-700 to-blue-500 text-white p-4 rounded-2xl shadow-md space-y-2">
-                    <label class="text-xs text-blue-100 block">เลือกชื่อพนักงานขับรถที่กำลังปฏิบัติงาน</label>
-                    <select id="active-driver-select" onchange="renderDriverView()" class="w-full bg-white text-blue-900 font-bold text-sm px-3 py-2 rounded-xl focus:outline-none">
-                        <!-- เรนเดอร์ด้วย JS -->
-                    </select>
+                        <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <h4 class="text-xs font-bold text-slate-800">รายการรถที่กำลังส่งสัญญาณ GPS</h4>
+                                <button onclick="refreshGpsFromStorage(true)" class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
+                                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>รีเฟรช
+                                </button>
+                            </div>
+                            <div id="clerk-gps-vehicle-list" class="space-y-1.5"></div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- แชร์ตำแหน่ง GPS จากโทรศัพท์ของคนขับ -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-3">
-                    <div class="flex items-center justify-between">
+                <!-- ==================== 3. มุมมองคนขับรถ ==================== -->
+                <div id="view-driver" class="p-4 space-y-4 hidden">
+                    <!-- เลือกชื่อตัวเอง -->
+                    <div class="bg-gradient-to-r from-blue-700 to-blue-500 text-white p-4 rounded-2xl shadow-md space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs text-blue-100 block">เลือกชื่อพนักงานขับรถที่กำลังปฏิบัติงาน</label>
+                            <button onclick="openModal('modal-add-vehicle')" class="text-[10px] bg-white/20 hover:bg-white/30 text-white font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3 h-3"></i>เพิ่มรถ
+                            </button>
+                        </div>
+                        <select id="active-driver-select" onchange="renderDriverView()" class="w-full bg-white text-blue-900 font-bold text-sm px-3 py-2 rounded-xl focus:outline-none"></select>
+                    </div>
+
+                    <!-- แชร์ตำแหน่ง GPS จากโทรศัพท์ของคนขับ -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="navigation" class="w-4 h-4 text-blue-600"></i>
+                                ติดตามตำแหน่ง GPS จากโทรศัพท์
+                            </h3>
+                            <span id="driver-gps-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">ปิดอยู่</span>
+                        </div>
+                        <div>
+                            <label class="text-[11px] font-semibold text-slate-600">เลือกชนิดรถและทะเบียนรถ (ก่อนกดเริ่มติดตาม)</label>
+                            <select id="gps-vehicle-select" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800"></select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btn-start-gps" onclick="startGpsTracking()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i>เริ่มติดตามตำแหน่ง
+                            </button>
+                            <button id="btn-stop-gps" onclick="stopGpsTracking()" disabled class="bg-red-500 hover:bg-red-600 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
+                                <i data-lucide="square" class="w-3.5 h-3.5"></i>หยุดติดตาม
+                            </button>
+                        </div>
+                        <p id="driver-gps-coords" class="text-[10px] text-slate-500 text-center">ยังไม่ได้เปิดใช้งานการติดตามตำแหน่ง</p>
+                    </div>
+
+                    <!-- งานรอบรถที่เสมียนจัดให้ -->
+                    <div class="space-y-2.5">
+                        <h3 class="text-xs font-bold text-slate-600 px-1">รอบรถและร้านค้าที่คุณต้องส่ง</h3>
+                        <div id="driver-trips-list" class="space-y-3"></div>
+                    </div>
+
+                    <!-- ฟอร์มลงบันทึกการเติมน้ำมัน -->
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-3">
                         <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                            <i data-lucide="navigation" class="w-4 h-4 text-blue-600"></i>
-                            ติดตามตำแหน่ง GPS จากโทรศัพท์
+                            <i data-lucide="fuel" class="w-4 h-4 text-blue-600"></i>
+                            ลงบันทึกการเติมน้ำมันรถ
                         </h3>
-                        <span id="driver-gps-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">ปิดอยู่</span>
-                    </div>
-                    <div>
-                        <label class="text-[11px] font-semibold text-slate-600">เลือกรถที่กำลังขับ (ก่อนกดเริ่มติดตาม)</label>
-                        <select id="gps-vehicle-select" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800">
-                            <option value="บล 4821">บล 4821</option>
-                            <option value="กข 1234">กข 1234</option>
-                            <option value="บน 9012">บน 9012</option>
-                        </select>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="btn-start-gps" onclick="startGpsTracking()" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow active:scale-95 transition">
-                            <i data-lucide="play" class="w-3.5 h-3.5"></i>เริ่มติดตามตำแหน่ง
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[11px] text-slate-500">ชนิดรถและทะเบียนรถ</label>
+                                <select id="drv-fuel-vehicle" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800"></select>
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-500">ชนิดน้ำมัน</label>
+                                <select id="drv-fuel-type" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800">
+                                    <option value="ดีเซล B7">ดีเซล B7</option>
+                                    <option value="ดีเซล B20">ดีเซล B20</option>
+                                    <option value="ดีเซลพรีเมียม">ดีเซลพรีเมียม</option>
+                                    <option value="แก๊สโซฮอล์ 95">แก๊สโซฮอล์ 95</option>
+                                    <option value="แก๊สโซฮอล์ 91">แก๊สโซฮอล์ 91</option>
+                                    <option value="เบนซิน 95">เบนซิน 95</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[11px] text-slate-500">จำนวนลิตร</label>
+                                <input id="drv-fuel-liters" type="number" step="0.01" placeholder="เช่น 35.5" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-slate-500">จำนวนเงิน (บาท)</label>
+                                <input id="drv-fuel-amount" type="number" placeholder="เช่น 1000" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-slate-500">วันที่และเวลา</label>
+                            <input id="drv-fuel-datetime" type="datetime-local" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                        </div>
+                        <button onclick="addFuelLog()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold transition">
+                            บันทึกข้อมูลเติมน้ำมัน
                         </button>
-                        <button id="btn-stop-gps" onclick="stopGpsTracking()" disabled class="bg-red-500 hover:bg-red-600 disabled:bg-slate-200 disabled:text-slate-400 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition">
-                            <i data-lucide="square" class="w-3.5 h-3.5"></i>หยุดติดตาม
-                        </button>
-                    </div>
-                    <p id="driver-gps-coords" class="text-[10px] text-slate-500 text-center">ยังไม่ได้เปิดใช้งานการติดตามตำแหน่ง</p>
-                </div>
-
-                <!-- งานรอบรถที่เสมียนจัดให้ -->
-                <div class="space-y-2.5">
-                    <h3 class="text-xs font-bold text-slate-600 px-1">รอบรถและร้านค้าที่คุณต้องส่ง</h3>
-                    <div id="driver-trips-list" class="space-y-3">
-                        <!-- เรนเดอร์ด้วย JS -->
                     </div>
                 </div>
+            </main>
 
-                <!-- ฟอร์มลงบันทึกการเติมน้ำมัน -->
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-3">
-                    <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
-                        <i data-lucide="fuel" class="w-4 h-4 text-blue-600"></i>
-                        ลงบันทึกการเติมน้ำมันรถ
-                    </h3>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[11px] text-slate-500">ทะเบียนรถ</label>
-                            <input id="drv-fuel-vehicle" type="text" placeholder="เช่น บล 4821" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="text-[11px] text-slate-500">ชนิดน้ำมัน</label>
-                            <select id="drv-fuel-type" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800">
-                                <option value="ดีเซล B7">ดีเซล B7</option>
-                                <option value="ดีเซล B20">ดีเซล B20</option>
-                                <option value="ดีเซลพรีเมียม">ดีเซลพรีเมียม</option>
-                                <option value="แก๊สโซฮอล์ 95">แก๊สโซฮอล์ 95</option>
-                                <option value="แก๊สโซฮอล์ 91">แก๊สโซฮอล์ 91</option>
-                                <option value="เบนซิน 95">เบนซิน 95</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[11px] text-slate-500">จำนวนลิตร</label>
-                            <input id="drv-fuel-liters" type="number" step="0.01" placeholder="เช่น 35.5" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                        </div>
-                        <div>
-                            <label class="text-[11px] text-slate-500">จำนวนเงิน (บาท)</label>
-                            <input id="drv-fuel-amount" type="number" placeholder="เช่น 1000" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="text-[11px] text-slate-500">วันที่และเวลา</label>
-                        <input id="drv-fuel-datetime" type="datetime-local" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                    </div>
-                    <button onclick="addFuelLog()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold transition">
-                        บันทึกข้อมูลเติมน้ำมัน
-                    </button>
-                </div>
-
-            </div>
-        </main>
-
-        <!-- แถบเมนูด้านล่าง -->
-        <nav class="bg-white border-t border-slate-200 px-4 py-2.5 flex justify-around items-center absolute bottom-0 w-full z-20">
-            <button onclick="requestSwitchMode('customer')" class="flex flex-col items-center gap-1 text-blue-600">
-                <i data-lucide="map-pin" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">ลูกค้า</span>
-            </button>
-            <button onclick="requestSwitchMode('clerk')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-blue-600">
-                <i data-lucide="clipboard-list" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">เสมียน</span>
-            </button>
-            <button onclick="requestSwitchMode('driver')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-blue-600">
-                <i data-lucide="truck" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">คนขับรถ</span>
-            </button>
-        </nav>
-        </div> <!-- ปิด #app-shell -->
+            <!-- แถบเมนูด้านล่าง -->
+            <nav class="bg-white border-t border-slate-200 px-4 py-2.5 flex justify-around items-center absolute bottom-0 w-full z-20">
+                <button onclick="requestSwitchMode('customer')" class="flex flex-col items-center gap-1 text-blue-600">
+                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">ลูกค้า</span>
+                </button>
+                <button onclick="requestSwitchMode('clerk')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-blue-600">
+                    <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">เสมียน</span>
+                </button>
+                <button onclick="requestSwitchMode('driver')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-blue-600">
+                    <i data-lucide="truck" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-semibold">คนขับรถ</span>
+                </button>
+            </nav>
+        </div>
 
         <!-- ==================== Modal: ตั้งค่าฐานข้อมูลกลาง (Firebase Config) ==================== -->
         <div id="modal-db-config" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
             <div class="bg-white w-full max-w-[350px] rounded-3xl p-5 shadow-2xl space-y-3">
                 <div class="flex justify-between items-center">
-                    <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center">
-                            <i data-lucide="database" class="w-4 h-4"></i>
-                        </div>
-                        <h3 class="font-bold text-sm text-slate-800">ตั้งค่าฐานข้อมูลกลาง</h3>
-                    </div>
+                    <h3 class="font-bold text-sm text-slate-800">ตั้งค่า Firebase Config</h3>
                     <button onclick="closeModal('modal-db-config')" class="p-1 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
                 </div>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    วางข้อมูลการตั้งค่า Firebase Config (รูปแบบ JSON) เพื่อเชื่อมต่อและซิงค์ข้อมูลข้ามเครื่องแบบเรียลไทม์
-                </p>
-                <textarea id="firebase-config-input" rows="5" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "..."}'
-                    class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="clearCustomFirebaseConfig()" class="py-2.5 rounded-xl text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-100">ล้างค่าเดิม</button>
-                    <button onclick="saveCustomFirebaseConfig()" class="py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700">บันทึกและเชื่อมต่อ</button>
+                <p class="text-[11px] text-slate-500">ระบบเชื่อมต่อกับโปรเจกต์ <b>ppt-pilot-01</b> ให้อัตโนมัติแล้ว หากต้องการเปลี่ยนฐานข้อมูลสามารถวาง JSON Config ใหม่ด้านล่างได้</p>
+                <textarea id="firebase-config-input" rows="7" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[10px] font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <div class="flex gap-2">
+                    <button onclick="clearCustomFirebaseConfig()" class="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl text-xs font-bold">รีเซ็ตค่าเริ่มต้น</button>
+                    <button onclick="saveCustomFirebaseConfig()" class="flex-1 bg-blue-600 text-white py-2.5 rounded-xl text-xs font-bold">บันทึก &amp; เชื่อมต่อ</button>
                 </div>
             </div>
         </div>
 
-        <!-- ==================== Modal: กรอก PIN (ไม่กำกับรหัสไว้) ==================== -->
+        <!-- ==================== Modal: กรอก PIN ==================== -->
         <div id="modal-pin" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
             <div class="bg-white w-full max-w-[300px] rounded-3xl p-5 shadow-2xl text-center space-y-4">
                 <div class="w-12 h-12 bg-blue-100 text-blue-700 rounded-2xl flex items-center justify-center mx-auto">
@@ -528,15 +519,36 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-base text-slate-800">กรุณากรอกรหัส PIN</h3>
-                    <p id="pin-modal-desc" class="text-xs text-slate-500 mt-0.5">เพื่อเข้าสู่ระบบเจ้าหน้าที่</p>
+                    <p id="pin-modal-desc" class="text-xs text-slate-500 mt-1">เพื่อเข้าสู่ระบบ</p>
                 </div>
                 <input id="pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
-                    class="w-full text-center text-2xl tracking-[0.6em] font-bold py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    class="w-full text-center text-2xl tracking-[0.5em] font-bold py-2.5 bg-slate-50 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <p id="pin-error" class="text-xs text-red-500 font-semibold hidden">รหัส PIN ไม่ถูกต้อง</p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button onclick="closeModal('modal-pin')" class="py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">ยกเลิก</button>
-                    <button onclick="verifyPin()" class="py-2 rounded-xl text-xs font-bold bg-blue-600 text-white">ยืนยัน</button>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('modal-pin')" class="flex-1 bg-slate-100 text-slate-700 py-2.5 rounded-xl text-xs font-bold">ยกเลิก</button>
+                    <button onclick="verifyPin()" class="flex-1 bg-blue-600 text-white py-2.5 rounded-xl text-xs font-bold">ยืนยัน</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- ==================== Modal: เพิ่มชนิดรถและทะเบียนรถ ==================== -->
+        <div id="modal-add-vehicle" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white w-full max-w-[320px] rounded-3xl p-5 shadow-2xl space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-sm text-slate-800">เพิ่มชนิดรถและทะเบียนรถ</h3>
+                    <button onclick="closeModal('modal-add-vehicle')" class="p-1 bg-slate-100 rounded-full"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <select id="new-vehicle-type" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800">
+                    <option value="กระบะตู้ทึบ">กระบะตู้ทึบ</option>
+                    <option value="กระบะคอก">กระบะคอก</option>
+                    <option value="รถ 4 ล้อจัมโบ้">รถ 4 ล้อจัมโบ้</option>
+                    <option value="รถ 6 ล้อ">รถ 6 ล้อ</option>
+                    <option value="รถ 10 ล้อ">รถ 10 ล้อ</option>
+                    <option value="รถตู้">รถตู้</option>
+                    <option value="อื่นๆ">อื่นๆ</option>
+                </select>
+                <input id="new-vehicle-plate" type="text" placeholder="ทะเบียนรถ เช่น บล 4821 เชียงราย" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                <button onclick="addVehicle()" class="w-full bg-indigo-600 text-white py-2.5 rounded-xl text-xs font-bold">บันทึกข้อมูลรถ</button>
             </div>
         </div>
 
@@ -593,12 +605,17 @@
 
     <!-- ==================== Firebase & Application Script ==================== -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
         // ข้อมูลเริ่มต้น (ใช้งานได้ทันทีแม้ยังไม่ต่อ Firebase)
         window.appData = {
+            vehicles: [
+                { id: 'v1', type: 'กระบะตู้ทึบ', plate: 'บล 4821' },
+                { id: 'v2', type: 'รถ 6 ล้อ', plate: 'กข 1234' },
+                { id: 'v3', type: 'กระบะคอก', plate: 'บน 9012' }
+            ],
             drivers: [
                 { id: 'd1', name: 'นายสมชาย ใจดี', ratingSum: 15, ratingCount: 3 },
                 { id: 'd2', name: 'นายวิชัย รักงาน', ratingSum: 10, ratingCount: 2 }
@@ -612,7 +629,7 @@
                 {
                     id: 't1',
                     time: '08:00',
-                    vehicle: 'บล 4821',
+                    vehicle: 'กระบะตู้ทึบ • บล 4821',
                     driverId: 'd1',
                     driverName: 'นายสมชาย ใจดี',
                     itemType: 'น้ำดื่ม',
@@ -626,7 +643,7 @@
                 }
             ],
             fuelLogs: [
-                { id: 'f1', driverName: 'นายสมชาย ใจดี', vehicle: 'บล 4821', fuelType: 'ดีเซล B7', liters: 38.5, amount: 1200, time: 'วันนี้ 07:45 น.' }
+                { id: 'f1', driverName: 'นายสมชาย ใจดี', vehicle: 'กระบะตู้ทึบ • บล 4821', fuelType: 'ดีเซล B7', liters: 38.5, amount: 1200, time: 'วันนี้ 07:45 น.' }
             ],
             locations: []
         };
@@ -637,10 +654,11 @@
 
         function setupListeners() {
             if (!db || !user) return;
-            const collections = ['ppt_drivers', 'ppt_shops', 'ppt_trips', 'ppt_fuel', 'ppt_locations'];
+            const collections = ['ppt_vehicles', 'ppt_drivers', 'ppt_shops', 'ppt_trips', 'ppt_fuel', 'ppt_locations'];
             collections.forEach(col => {
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', col), (snap) => {
                     const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    if (col === 'ppt_vehicles' && items.length) window.appData.vehicles = items;
                     if (col === 'ppt_drivers' && items.length) window.appData.drivers = items;
                     if (col === 'ppt_shops' && items.length) window.appData.shops = items;
                     if (col === 'ppt_trips' && items.length) window.appData.trips = items;
@@ -683,6 +701,17 @@
             } catch (e) { console.error(e); }
         };
 
+        // Firebase Config กลาง (ทุกเครื่องจะเชื่อมต่ออัตโนมัติ)
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBlaGRC-d61nDqTVLnINKKIm1beey9hCh0",
+            authDomain: "ppt-pilot-01.firebaseapp.com",
+            projectId: "ppt-pilot-01",
+            storageBucket: "ppt-pilot-01.firebasestorage.app",
+            messagingSenderId: "543858199628",
+            appId: "1:543858199628:web:2e4347bfedca5a674ab8e9",
+            measurementId: "G-MH5BYR4VTS"
+        };
+
         async function initFirebase(customConfigObj = null) {
             try {
                 let savedLocalConfig = null;
@@ -691,13 +720,13 @@
                     if (str) savedLocalConfig = JSON.parse(str);
                 } catch (e) {}
 
-                const rawConfig = customConfigObj || savedLocalConfig || (typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null);
+                const rawConfig = customConfigObj || savedLocalConfig || DEFAULT_FIREBASE_CONFIG;
                 if (rawConfig) {
                     const inputEl = document.getElementById('firebase-config-input');
-                    if (inputEl && !inputEl.value) {
+                    if (inputEl) {
                         inputEl.value = JSON.stringify(rawConfig, null, 2);
                     }
-                    const app = initializeApp(rawConfig);
+                    const app = getApps().length ? getApps()[0] : initializeApp(rawConfig);
                     db = getFirestore(app);
                     const auth = getAuth(app);
                     if (!customConfigObj && !savedLocalConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -707,7 +736,7 @@
                         const cred = await signInAnonymously(auth);
                         user = cred.user;
                     }
-                    if (typeof setupListeners === 'function') setupListeners();
+                    setupListeners();
                     updateSyncUI(true);
                 }
             } catch (err) {
@@ -721,10 +750,10 @@
             const text = document.getElementById('db-config-status-text');
             if (connected) {
                 if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span><span>ซิงค์คลาวด์แล้ว</span>`;
-                if (text) text.innerText = 'เชื่อมต่อฐานข้อมูลกลางสำเร็จ • ซิงค์ข้อมูลข้ามเครื่องอัตโนมัติ';
+                if (text) text.innerText = 'เชื่อมต่อฐานข้อมูล ppt-pilot-01 สำเร็จ • ซิงค์ข้ามเครื่องอัตโนมัติ';
             } else {
                 if (badge) badge.innerHTML = `<span class="w-1.5 h-1.5 bg-amber-300 rounded-full"></span><span>สำรองในเครื่อง</span>`;
-                if (text) text.innerText = 'ยังไม่ตั้งค่ากุญแจคลาวด์ • กำลังใช้โหมดสำรองในเครื่อง';
+                if (text) text.innerText = 'ใช้โหมดสำรองในเครื่องชั่วคราว';
             }
         }
 
@@ -745,6 +774,7 @@
         let customerMap = null, clerkMap = null;
         let customerMarkers = {}, clerkMarkers = {};
         let customerMyPos = null, clerkMyPos = null;
+        let selectedCustomerShopName = '';
 
         lucide.createIcons();
         window.addEventListener('DOMContentLoaded', () => {
@@ -763,6 +793,11 @@
                 } catch (err) {}
             }
         });
+
+        function formatVehicleLabel(v) {
+            if (!v) return '-';
+            return v.type ? `${v.type} • ${v.plate}` : v.plate;
+        }
 
         function switchClerkSubTab(subTab) {
             const isGps = subTab === 'gps';
@@ -793,7 +828,6 @@
             if (notify) showNotification('อัปเดตตำแหน่ง GPS ล่าสุดแล้ว');
         }
 
-        // เข้าแอปจากหน้าแรก
         function enterApp(mode) {
             document.getElementById('view-landing').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
@@ -827,7 +861,7 @@
                 localStorage.setItem('ppt_firebase_config', JSON.stringify(parsed));
                 window.connectCustomFirebase(parsed);
                 closeModal('modal-db-config');
-                showNotification('บันทึกและจดจำฐานข้อมูลกลางแล้ว');
+                showNotification('บันทึกและเชื่อมต่อฐานข้อมูลกลางแล้ว');
             } catch (e) {
                 showNotification('รูปแบบ JSON ไม่ถูกต้อง');
             }
@@ -835,13 +869,11 @@
 
         function clearCustomFirebaseConfig() {
             localStorage.removeItem('ppt_firebase_config');
-            document.getElementById('firebase-config-input').value = '';
             closeModal('modal-db-config');
-            showNotification('ล้างค่าฐานข้อมูลเดิมแล้ว กรุณารีเฟรชหน้าจอ');
-            setTimeout(() => location.reload(), 800);
+            showNotification('รีเซ็ตกลับเป็นฐานข้อมูลหลักแล้ว');
+            setTimeout(() => location.reload(), 700);
         }
 
-        // จัดการการสลับโหมด + ตรวจสอบ PIN (ไม่กำกับรหัสไว้)
         function requestSwitchMode(mode) {
             if (mode === 'customer') {
                 switchMode('customer');
@@ -955,7 +987,7 @@
                     : activeLocs.map(l => `
                         <div class="flex items-center justify-between bg-blue-50/70 border border-blue-100 px-3 py-2 rounded-xl text-xs">
                             <div>
-                                <p class="font-bold text-blue-900">🚚 รถ ${l.vehicle} • ${l.driverName || 'คนขับ'}</p>
+                                <p class="font-bold text-blue-900">🚚 ${l.vehicle} • ${l.driverName || 'คนขับ'}</p>
                                 <p class="text-[10px] text-slate-500">พิกัด: ${Number(l.lat).toFixed(5)}, ${Number(l.lng).toFixed(5)} • อัปเดต ${l.updatedAt || '-'}</p>
                             </div>
                             <button onclick="if(clerkMap){clerkMap.setView([${l.lat},${l.lng}],15);}" class="text-[10px] bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg">ดูบนแผนที่</button>
@@ -976,7 +1008,7 @@
                     const truckIcon = L.divIcon({
                         className: '',
                         html: `<div style="background:#1d4ed8;color:#fff;font-size:10px;font-weight:bold;padding:4px 8px;border-radius:10px;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);white-space:nowrap;">🚚 ${l.vehicle}</div>`,
-                        iconSize: [80, 26], iconAnchor: [40, 13]
+                        iconSize: [90, 26], iconAnchor: [45, 13]
                     });
                     const popupText = `<b>รถ: ${l.vehicle}</b><br>คนขับ: ${l.driverName || '-'}<br>อัปเดต: ${l.updatedAt || '-'}`;
                     if (markerStore[l.id]) {
@@ -999,7 +1031,7 @@
             const driverName = drvSel.options[drvSel.selectedIndex]?.text || 'คนขับ';
             gpsActiveVehicle = vehicle;
 
-            const docId = vehicle.replace(/\s+/g, '_');
+            const docId = vehicle.replace(/[^a-zA-Z0-9ก-๙]/g, '_');
             document.getElementById('btn-start-gps').disabled = true;
             document.getElementById('btn-stop-gps').disabled = false;
             document.getElementById('gps-vehicle-select').disabled = true;
@@ -1010,7 +1042,7 @@
             gpsWatchId = navigator.geolocation.watchPosition((pos) => {
                 const { latitude, longitude } = pos.coords;
                 const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' น.';
-                document.getElementById('driver-gps-coords').innerText = `รถ ${vehicle} • พิกัด: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (${timeStr})`;
+                document.getElementById('driver-gps-coords').innerText = `${vehicle} • พิกัด: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (${timeStr})`;
 
                 const locObj = { id: docId, vehicle, driverName, lat: latitude, lng: longitude, active: true, updatedAt: timeStr };
                 const idx = window.appData.locations.findIndex(x => x.id === docId);
@@ -1020,12 +1052,12 @@
                 try { localStorage.setItem('ppt_locations_cache', JSON.stringify(window.appData.locations)); } catch (e) {}
                 if (window.setDbDoc) window.setDbDoc('ppt_locations', docId, locObj);
                 updateAllMaps();
-            }, (err) => {
+            }, () => {
                 showNotification('ไม่สามารถอ่านพิกัด GPS ได้ กรุณาอนุญาตตำแหน่ง');
                 stopGpsTracking();
             }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
 
-            showNotification(`เริ่มติดตามตำแหน่งรถ ${vehicle} แล้ว`);
+            showNotification(`เริ่มติดตามตำแหน่ง ${vehicle} แล้ว`);
         }
 
         function stopGpsTracking() {
@@ -1034,7 +1066,7 @@
                 gpsWatchId = null;
             }
             if (gpsActiveVehicle) {
-                const docId = gpsActiveVehicle.replace(/\s+/g, '_');
+                const docId = gpsActiveVehicle.replace(/[^a-zA-Z0-9ก-๙]/g, '_');
                 const idx = window.appData.locations.findIndex(x => x.id === docId);
                 if (idx >= 0) window.appData.locations[idx].active = false;
                 try { localStorage.setItem('ppt_locations_cache', JSON.stringify(window.appData.locations)); } catch (e) {}
@@ -1059,7 +1091,6 @@
             const t = document.getElementById('toast');
             const txt = document.getElementById('toast-text');
             if (txt) txt.innerText = msg;
-            else t.innerText = msg;
             t.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-2');
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => {
@@ -1074,49 +1105,189 @@
             lucide.createIcons();
         }
 
-        // ==================== ลูกค้า ====================
+        // ==================== ลูกค้า (ค้นหาแบบแนะนำชื่อร้านค้า + แสดงเฉพาะร้านตัวเอง) ====================
+        function getAllKnownShopNames() {
+            const names = new Set();
+            (window.appData.shops || []).forEach(s => { if (s.name) names.add(s.name.trim()); });
+            (window.appData.trips || []).forEach(t => {
+                (t.shops || []).forEach(s => { if (s.name) names.add(s.name.trim()); });
+            });
+            return Array.from(names);
+        }
+
+        function getMatchingShops(query) {
+            const cleanQ = (query || '').trim().toLowerCase().replace(/\s+/g, '');
+            const allNames = getAllKnownShopNames();
+            if (!cleanQ) return [];
+
+            // ให้คะแนนความใกล้เคียงจาก substring หรือคำย่อย
+            return allNames
+                .map(name => {
+                    const cleanName = name.toLowerCase().replace(/\s+/g, '');
+                    let score = 0;
+                    if (cleanName === cleanQ) score = 100;
+                    else if (cleanName.includes(cleanQ)) score = 80;
+                    else {
+                        // นับจำนวนตัวอักษรที่ตรงกันตามลำดับ (subsequence / partial match)
+                        let qi = 0;
+                        for (let i = 0; i < cleanName.length && qi < cleanQ.length; i++) {
+                            if (cleanName[i] === cleanQ[qi]) qi++;
+                        }
+                        if (qi >= Math.max(2, Math.floor(cleanQ.length * 0.6))) {
+                            score = 40 + Math.round((qi / cleanQ.length) * 30);
+                        }
+                    }
+                    return { name, score };
+                })
+                .filter(item => item.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .map(item => item.name);
+        }
+
+        function onCustomerSearchInput() {
+            const input = document.getElementById('cust-search-input');
+            const box = document.getElementById('cust-shop-suggestions');
+            if (!input || !box) return;
+            const q = input.value.trim();
+
+            if (!q) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            const matches = getMatchingShops(q);
+            if (matches.length === 0) {
+                box.innerHTML = `<div class="px-3.5 py-3 text-[11px] text-slate-400 text-center">ไม่พบชื่อร้านค้าที่ใกล้เคียงกับ "${q}"</div>`;
+                box.classList.remove('hidden');
+                return;
+            }
+
+            box.innerHTML = matches.map(name => `
+                <button type="button" onclick="selectCustomerShop('${name.replace(/'/g, "\\'")}')"
+                    class="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 active:bg-blue-100 flex items-center justify-between gap-2 transition">
+                    <span class="text-xs font-semibold text-slate-800 flex items-center gap-2 truncate">
+                        <i data-lucide="store" class="w-3.5 h-3.5 text-blue-600 shrink-0"></i>
+                        <span class="truncate">${name}</span>
+                    </span>
+                    <span class="text-[10px] text-blue-600 font-bold shrink-0">เลือก</span>
+                </button>
+            `).join('');
+            box.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function selectCustomerShop(shopName) {
+            selectedCustomerShopName = shopName;
+            const input = document.getElementById('cust-search-input');
+            const box = document.getElementById('cust-shop-suggestions');
+            if (input) input.value = shopName;
+            if (box) box.classList.add('hidden');
+            renderCustomerView();
+            lucide.createIcons();
+            showNotification(`กำลังแสดงข้อมูลของร้าน ${shopName}`);
+        }
+
+        function handleCustomerSearchButton() {
+            const q = (document.getElementById('cust-search-input')?.value || '').trim();
+            if (!q) {
+                showNotification('กรุณาพิมพ์ชื่อร้านค้าบางส่วนก่อนกดค้นหา');
+                return;
+            }
+            const matches = getMatchingShops(q);
+            if (matches.length === 1) {
+                selectCustomerShop(matches[0]);
+            } else if (matches.length > 1) {
+                onCustomerSearchInput();
+                showNotification('กรุณาเลือกร้านค้าของคุณจากรายการแนะนำด้านล่าง');
+            } else {
+                selectedCustomerShopName = '';
+                renderCustomerView();
+                showNotification('ไม่พบร้านค้าที่ตรงกับคำค้นหา');
+            }
+        }
+
+        function clearCustomerShopSelection() {
+            selectedCustomerShopName = '';
+            const input = document.getElementById('cust-search-input');
+            const box = document.getElementById('cust-shop-suggestions');
+            if (input) {
+                input.value = '';
+                input.focus();
+            }
+            if (box) box.classList.add('hidden');
+            renderCustomerView();
+            lucide.createIcons();
+        }
+
         function renderCustomerView() {
-            const q = (document.getElementById('cust-search-input')?.value || '').trim().toLowerCase();
             const list = document.getElementById('customer-trips-list');
-            const filtered = window.appData.trips.filter(t =>
-                !q || t.vehicle.toLowerCase().includes(q) || t.driverName.toLowerCase().includes(q) ||
-                t.shops.some(s => s.name.toLowerCase().includes(q))
-            );
-            list.innerHTML = filtered.length === 0
-                ? `<p class="text-xs text-center text-slate-400 py-4">ไม่พบข้อมูลรอบส่ง</p>`
-                : filtered.map(t => `
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-100 space-y-2.5">
-                        <div class="flex justify-between items-start gap-2">
-                            <div class="space-y-1">
-                                <span class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded-full">ออกรถ ${t.time} น.</span>
-                                <h4 class="font-bold text-sm text-slate-800">รถ ${t.vehicle} • ${t.driverName}</h4>
-                                <div class="text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100 space-y-0.5">
-                                    <p><span class="font-semibold text-slate-500">สินค้าที่ส่ง:</span> ${t.itemType || t.items} ${t.itemQty ? `• ${t.itemQty}` : ''}</p>
-                                    <p><span class="font-semibold text-slate-500">ราคาค่าขนส่ง:</span> <span class="font-bold text-blue-700">฿${Number(t.shippingFee || 0).toLocaleString()}</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="space-y-1.5 pt-2 border-t border-slate-100">
-                            ${t.shops.map(s => `
-                                <div class="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-1.5 rounded-xl gap-2">
-                                    <span class="font-medium text-slate-700 truncate">${s.name}</span>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        ${s.delivered && s.photoUrl
-                                            ? `<button onclick="openPhotoModal('${t.id}', '${s.id}')" class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><i data-lucide="image" class="w-3 h-3"></i>ดูรูป</button>`
-                                            : ''
-                                        }
-                                        ${s.delivered
-                                            ? `<span class="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">ส่งแล้ว ${s.deliveredAt}</span>`
-                                            : `<span class="text-[10px] bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded-full">กำลังนำส่ง</span>`
-                                        }
+            const selectedBar = document.getElementById('cust-selected-shop-bar');
+            const selectedNameEl = document.getElementById('cust-selected-shop-name');
+
+            if (selectedCustomerShopName) {
+                if (selectedBar) selectedBar.classList.remove('hidden');
+                if (selectedNameEl) selectedNameEl.innerText = selectedCustomerShopName;
+
+                const targetNameLower = selectedCustomerShopName.toLowerCase();
+                // คัดเฉพาะรอบส่งที่มีร้านค้านี้เท่านั้น
+                const matchedTrips = window.appData.trips.filter(t =>
+                    (t.shops || []).some(s => (s.name || '').toLowerCase() === targetNameLower)
+                );
+
+                list.innerHTML = matchedTrips.length === 0
+                    ? `<div class="bg-white p-5 rounded-2xl text-center border border-slate-200 space-y-1">
+                        <p class="text-xs font-bold text-slate-600">ยังไม่มีรอบจัดส่งสำหรับร้าน "${selectedCustomerShopName}"</p>
+                        <p class="text-[11px] text-slate-400">หากมีรอบจัดส่งใหม่ ระบบจะแสดงที่นี่อัตโนมัติ</p>
+                       </div>`
+                    : matchedTrips.map(t => {
+                        // กรองให้แสดงเฉพาะร้านค้าของลูกค้าคนนั้นคนเดียว
+                        const myShop = (t.shops || []).find(s => (s.name || '').toLowerCase() === targetNameLower);
+                        return `
+                            <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-100 space-y-2.5">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div class="space-y-1 w-full">
+                                        <span class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded-full">ออกรถ ${t.time} น.</span>
+                                        <h4 class="font-bold text-sm text-slate-800">${t.vehicle} • ${t.driverName}</h4>
+                                        <div class="text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100 space-y-0.5">
+                                            <p><span class="font-semibold text-slate-500">สินค้าที่ส่ง:</span> ${t.itemType || t.items} ${t.itemQty ? `• ${t.itemQty}` : ''}</p>
+                                            <p><span class="font-semibold text-slate-500">ราคาค่าขนส่ง:</span> <span class="font-bold text-blue-700">฿${Number(t.shippingFee || 0).toLocaleString()}</span></p>
+                                        </div>
                                     </div>
                                 </div>
-                            `).join('')}
+                                ${myShop ? `
+                                <div class="pt-2 border-t border-slate-100">
+                                    <div class="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-2 rounded-xl gap-2">
+                                        <span class="font-bold text-slate-800 truncate">${myShop.name}</span>
+                                        <div class="flex items-center gap-1.5 shrink-0">
+                                            ${myShop.delivered && myShop.photoUrl
+                                                ? `<button onclick="openPhotoModal('${t.id}', '${myShop.id}')" class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><i data-lucide="image" class="w-3 h-3"></i>ดูรูป</button>`
+                                                : ''
+                                            }
+                                            ${myShop.delivered
+                                                ? `<span class="text-[10px] bg-green-100 text-green-700 font-bold px-2 py-0.5 rounded-full">ส่งแล้ว ${myShop.deliveredAt}</span>`
+                                                : `<span class="text-[10px] bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded-full">กำลังนำส่ง</span>`
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('');
+            } else {
+                if (selectedBar) selectedBar.classList.add('hidden');
+                list.innerHTML = `
+                    <div class="bg-white p-6 rounded-2xl border border-dashed border-blue-200 text-center space-y-2">
+                        <div class="w-10 h-10 bg-blue-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto">
+                            <i data-lucide="search" class="w-5 h-5"></i>
                         </div>
+                        <p class="text-xs font-bold text-slate-700">กรุณาพิมพ์ค้นหาชื่อร้านค้าของคุณด้านบน</p>
+                        <p class="text-[11px] text-slate-400">พิมพ์เพียงบางส่วน ระบบจะแนะนำชื่อร้านให้เลือก เพื่อแสดงเฉพาะสินค้าของคุณเท่านั้น</p>
                     </div>
-                `).join('');
+                `;
+            }
 
-            // ให้ดาวคนขับ
             const ratingBox = document.getElementById('customer-driver-rating-list');
             ratingBox.innerHTML = window.appData.drivers.map(d => {
                 const avg = d.ratingCount ? (d.ratingSum / d.ratingCount).toFixed(1) : '0.0';
@@ -1159,6 +1330,28 @@
             renderAll();
         }
 
+        function addVehicle() {
+            const type = document.getElementById('new-vehicle-type')?.value || 'กระบะตู้ทึบ';
+            const plate = document.getElementById('new-vehicle-plate').value.trim();
+            if (!plate) return showNotification('กรุณากรอกทะเบียนรถ');
+            const obj = { type, plate };
+            window.appData.vehicles.push({ id: 'v' + Date.now(), ...obj });
+            window.saveToDb('ppt_vehicles', obj);
+            document.getElementById('new-vehicle-plate').value = '';
+            closeModal('modal-add-vehicle');
+            showNotification(`เพิ่ม ${type} • ${plate} เรียบร้อยแล้ว`);
+            renderAll();
+        }
+
+        function deleteVehicle(vehicleId) {
+            const target = window.appData.vehicles.find(v => v.id === vehicleId);
+            if (!target) return;
+            window.appData.vehicles = window.appData.vehicles.filter(v => v.id !== vehicleId);
+            if (window.deleteDbDoc) window.deleteDbDoc('ppt_vehicles', vehicleId);
+            showNotification(`ลบข้อมูลรถ "${formatVehicleLabel(target)}" แล้ว`);
+            renderAll();
+        }
+
         function addShop() {
             const name = document.getElementById('new-shop-name').value.trim();
             if (!name) return showNotification('กรุณากรอกชื่อร้านค้า');
@@ -1191,7 +1384,7 @@
 
         function createTrip() {
             const time = document.getElementById('trip-time').value || '08:30';
-            const vehicle = document.getElementById('trip-vehicle').value.trim();
+            const vehicleRadio = document.querySelector('input[name="clerk-vehicle"]:checked');
             const itemType = document.getElementById('trip-item-type').value.trim();
             const itemQty = document.getElementById('trip-item-qty').value.trim();
             const shippingFee = Number(document.getElementById('trip-fee').value) || 0;
@@ -1199,11 +1392,13 @@
             const driverRadio = document.querySelector('input[name="clerk-driver"]:checked');
             const selectedShopChecks = Array.from(document.querySelectorAll('input[name="clerk-shop"]:checked'));
 
-            if (!vehicle) return showNotification('กรุณากรอกทะเบียนรถ');
+            if (!vehicleRadio) return showNotification('กรุณาเลือกชนิดรถและทะเบียนรถ');
             if (!driverRadio) return showNotification('กรุณาเลือกคนขับรถ');
             if (!itemType) return showNotification('กรุณากรอกชนิดสินค้า');
             if (selectedShopChecks.length === 0) return showNotification('กรุณาติ๊กเลือกร้านค้าอย่างน้อย 1 ร้าน');
 
+            const vehicleObj = window.appData.vehicles.find(v => v.id === vehicleRadio.value);
+            const vehicle = vehicleObj ? formatVehicleLabel(vehicleObj) : vehicleRadio.value;
             const driver = window.appData.drivers.find(d => d.id === driverRadio.value);
             const shops = selectedShopChecks.map(cb => {
                 const s = window.appData.shops.find(x => x.id === cb.value);
@@ -1233,7 +1428,6 @@
                 });
             }
 
-            document.getElementById('trip-vehicle').value = '';
             document.getElementById('trip-item-type').value = '';
             document.getElementById('trip-item-qty').value = '';
             document.getElementById('trip-fee').value = '';
@@ -1248,7 +1442,7 @@
             if (!target) return;
             window.appData.trips = window.appData.trips.filter(t => t.id !== tripId);
             if (window.deleteDbDoc) window.deleteDbDoc('ppt_trips', tripId);
-            showNotification(`ลบรอบการส่งรถ ${target.vehicle} แล้ว`);
+            showNotification(`ลบรอบการส่ง ${target.vehicle} แล้ว`);
             renderAll();
         }
 
@@ -1257,12 +1451,30 @@
             if (!target) return;
             window.appData.fuelLogs = window.appData.fuelLogs.filter(f => f.id !== fuelId);
             if (window.deleteDbDoc) window.deleteDbDoc('ppt_fuel', fuelId);
-            showNotification(`ลบบันทึกเติมน้ำมันรถ ${target.vehicle} แล้ว`);
+            showNotification(`ลบบันทึกเติมน้ำมัน ${target.vehicle} แล้ว`);
             renderAll();
         }
 
         function renderClerkView() {
-            // รายชื่อคนขับแบบติ๊กเลือก (รองรับพิมพ์ค้นหา)
+            const vehicleQuery = (document.getElementById('clerk-search-vehicle')?.value || '').trim().toLowerCase();
+            const filteredVehicles = (window.appData.vehicles || []).filter(v => !vehicleQuery || formatVehicleLabel(v).toLowerCase().includes(vehicleQuery));
+            const vehBox = document.getElementById('clerk-select-vehicle');
+            if (vehBox) {
+                vehBox.innerHTML = filteredVehicles.length === 0
+                    ? `<p class="text-[10px] text-slate-400 text-center py-2">ไม่พบข้อมูลรถ</p>`
+                    : filteredVehicles.map((v, i) => `
+                    <div class="flex items-center justify-between gap-1 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+                        <label class="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1">
+                            <input type="radio" name="clerk-vehicle" value="${v.id}" ${i === 0 ? 'checked' : ''} class="accent-indigo-600 shrink-0">
+                            <span class="truncate font-semibold text-slate-700">${formatVehicleLabel(v)}</span>
+                        </label>
+                        <button type="button" onclick="deleteVehicle('${v.id}')" title="ลบข้อมูลรถ" class="text-red-400 hover:text-red-600 p-0.5 rounded shrink-0">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
             const driverQuery = (document.getElementById('clerk-search-driver')?.value || '').trim().toLowerCase();
             const filteredDrivers = window.appData.drivers.filter(d => !driverQuery || d.name.toLowerCase().includes(driverQuery));
             document.getElementById('clerk-select-driver').innerHTML = filteredDrivers.length === 0
@@ -1279,7 +1491,6 @@
                 </div>
             `).join('');
 
-            // รายชื่อร้านค้าแบบติ๊กถูก (รองรับพิมพ์ค้นหา)
             const shopQuery = (document.getElementById('clerk-search-shop')?.value || '').trim().toLowerCase();
             const filteredShops = window.appData.shops.filter(s => !shopQuery || s.name.toLowerCase().includes(shopQuery));
             document.getElementById('clerk-select-shops').innerHTML = filteredShops.length === 0
@@ -1296,13 +1507,12 @@
                 </div>
             `).join('');
 
-            // รายการรอบรถ
             document.getElementById('clerk-trips-list').innerHTML = window.appData.trips.length === 0
                 ? `<p class="text-xs text-center text-slate-400 py-3">ยังไม่มีบันทึกรอบการส่ง</p>`
                 : window.appData.trips.map(t => `
                 <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
                     <div class="flex justify-between items-center gap-2">
-                        <span class="text-xs font-bold text-blue-700">ออก ${t.time} น. • รถ ${t.vehicle}</span>
+                        <span class="text-xs font-bold text-blue-700">ออก ${t.time} น. • ${t.vehicle}</span>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="text-[11px] font-semibold text-slate-600">${t.driverName}</span>
                             <button type="button" onclick="deleteTrip('${t.id}')" title="ลบรอบการส่ง" class="text-red-400 hover:text-red-600 bg-red-50 p-1 rounded-lg">
@@ -1310,14 +1520,14 @@
                             </button>
                         </div>
                     </div>
-                    <p class="text-[11px] text-slate-500">ชนิด: ${t.itemType || t.items} ${t.itemQty ? `• จำนวน: ${t.itemQty}` : ''} ${t.shippingFee ? `• ค่าส่ง: ฿${Number(t.shippingFee).toLocaleString()}` : ''}</p>
-                    <div class="space-y-1.5 pt-1">
+                    <p class="text-[11px] text-slate-600">สินค้า: ${t.itemType || t.items} ${t.itemQty ? `(${t.itemQty})` : ''} ${t.shippingFee ? `• ค่าส่ง ฿${Number(t.shippingFee).toLocaleString()}` : ''}</p>
+                    <div class="space-y-1 pt-2 border-t border-slate-100">
                         ${t.shops.map(s => `
-                            <div class="flex items-center justify-between text-xs bg-slate-50 p-2 rounded-xl gap-2">
-                                <span class="truncate">${s.name}</span>
+                            <div class="flex justify-between items-center text-xs gap-2">
+                                <span class="text-slate-700 truncate">${s.name}</span>
                                 <div class="flex items-center gap-1.5 shrink-0">
                                     ${s.delivered && s.photoUrl
-                                        ? `<button onclick="openPhotoModal('${t.id}', '${s.id}')" class="text-[10px] bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 active:scale-95 transition"><i data-lucide="image" class="w-3 h-3"></i>ดูรูป</button>`
+                                        ? `<button onclick="openPhotoModal('${t.id}', '${s.id}')" class="text-[10px] bg-blue-100 text-blue-700 font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><i data-lucide="image" class="w-3 h-3"></i>ดูรูป</button>`
                                         : ''
                                     }
                                     <span class="text-[10px] font-bold ${s.delivered ? 'text-green-600' : 'text-amber-600'}">
@@ -1330,7 +1540,6 @@
                 </div>
             `).join('');
 
-            // รายการเติมน้ำมัน
             document.getElementById('clerk-fuel-list').innerHTML = window.appData.fuelLogs.length === 0
                 ? `<p class="text-xs text-center text-slate-400 py-2">ยังไม่มีบันทึกการเติมน้ำมัน</p>`
                 : window.appData.fuelLogs.map(f => `
@@ -1357,13 +1566,19 @@
             sel.innerHTML = window.appData.drivers.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
             if (currentVal && window.appData.drivers.some(d => d.id === currentVal)) sel.value = currentVal;
 
-            // อัปเดตรายการรถในช่องเลือกรถสำหรับ GPS จากรอบรถที่มีอยู่
+            const savedVehicleLabels = (window.appData.vehicles || []).map(v => formatVehicleLabel(v));
+            const vehicles = [...new Set([...savedVehicleLabels, ...window.appData.trips.map(t => t.vehicle)])];
             const vehSel = document.getElementById('gps-vehicle-select');
             if (vehSel && !vehSel.disabled) {
-                const vehicles = [...new Set(['บล 4821', ...window.appData.trips.map(t => t.vehicle)])];
                 const curVeh = vehSel.value;
                 vehSel.innerHTML = vehicles.map(v => `<option value="${v}">${v}</option>`).join('');
                 if (vehicles.includes(curVeh)) vehSel.value = curVeh;
+            }
+            const fuelVehSel = document.getElementById('drv-fuel-vehicle');
+            if (fuelVehSel) {
+                const curFuelVeh = fuelVehSel.value;
+                fuelVehSel.innerHTML = vehicles.map(v => `<option value="${v}">${v}</option>`).join('');
+                if (vehicles.includes(curFuelVeh)) fuelVehSel.value = curFuelVeh;
             }
 
             const activeDriverId = sel.value;
@@ -1375,7 +1590,7 @@
                 : myTrips.map(t => `
                     <div class="bg-white p-4 rounded-2xl shadow-sm border border-blue-100 space-y-2.5">
                         <div class="flex justify-between items-center">
-                            <span class="text-xs font-bold text-blue-700">ออก ${t.time} น. • รถ ${t.vehicle}</span>
+                            <span class="text-xs font-bold text-blue-700">ออก ${t.time} น. • ${t.vehicle}</span>
                         </div>
                         <p class="text-[11px] text-slate-600">สินค้า: ${t.itemType || t.items} ${t.itemQty ? `(${t.itemQty})` : ''} ${t.shippingFee ? `• ค่าส่ง ฿${Number(t.shippingFee).toLocaleString()}` : ''}</p>
                         <div class="space-y-2 pt-2 border-t border-slate-100">
@@ -1416,7 +1631,7 @@
             const shop = trip.shops.find(s => s.id === shopId);
             if (!shop || !shop.photoUrl) return showNotification('ยังไม่มีรูปภาพสำหรับร้านนี้');
             document.getElementById('photo-modal-title').innerText = shop.name;
-            document.getElementById('photo-modal-time').innerText = `ส่งสำเร็จเวลา ${shop.deliveredAt} • รถ ${trip.vehicle}`;
+            document.getElementById('photo-modal-time').innerText = `ส่งสำเร็จเวลา ${shop.deliveredAt} • ${trip.vehicle}`;
             document.getElementById('photo-modal-img').src = shop.photoUrl;
             openModal('modal-view-photo');
         }
@@ -1464,7 +1679,7 @@
             const liters = document.getElementById('drv-fuel-liters').value;
             const amount = document.getElementById('drv-fuel-amount').value;
             const dtVal = document.getElementById('drv-fuel-datetime').value;
-            if (!vehicle || !liters || !amount) return showNotification('กรุณากรอกทะเบียนรถ จำนวนลิตร และจำนวนเงินให้ครบ');
+            if (!vehicle || !liters || !amount) return showNotification('กรุณากรอกชนิดรถ/ทะเบียน จำนวนลิตร และจำนวนเงินให้ครบ');
 
             const sel = document.getElementById('active-driver-select');
             const driverName = sel.options[sel.selectedIndex]?.text || 'คนขับ';
@@ -1489,7 +1704,6 @@
             window.appData.fuelLogs.unshift({ id: 'f' + Date.now(), ...log });
             window.saveToDb('ppt_fuel', log);
 
-            document.getElementById('drv-fuel-vehicle').value = '';
             document.getElementById('drv-fuel-liters').value = '';
             document.getElementById('drv-fuel-amount').value = '';
             document.getElementById('drv-fuel-datetime').value = '';
