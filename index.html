@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>PPT Track - Phanpattana Transport</title>
+    <!-- ไอคอนแอปสำหรับเพิ่มลงหน้าจอโฮม (iPhone / Android / Browser Tab) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="PPT Transport">
+    <meta name="theme-color" content="#0284c7">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230284c7'/%3E%3Crect x='24' y='24' width='464' height='464' rx='96' fill='%230ea5e9' fill-opacity='0.35'/%3E%3Ctext x='256' y='285' font-family='Arial, sans-serif' font-size='155' font-weight='900' fill='%23ffffff' text-anchor='middle' letter-spacing='6'%3EPPT%3C/text%3E%3Ctext x='256' y='355' font-family='Arial, sans-serif' font-size='44' font-weight='600' fill='%23e0f2fe' text-anchor='middle' letter-spacing='8'%3ETRANSPORT%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230284c7'/%3E%3Crect x='24' y='24' width='464' height='464' rx='96' fill='%230ea5e9' fill-opacity='0.35'/%3E%3Ctext x='256' y='285' font-family='Arial, sans-serif' font-size='155' font-weight='900' fill='%23ffffff' text-anchor='middle' letter-spacing='6'%3EPPT%3C/text%3E%3Ctext x='256' y='355' font-family='Arial, sans-serif' font-size='44' font-weight='600' fill='%23e0f2fe' text-anchor='middle' letter-spacing='8'%3ETRANSPORT%3C/text%3E%3C/svg%3E">
     <!-- นำเข้า Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- นำเข้าฟอนต์ภาษาไทย Noto Sans Thai -->
@@ -1180,6 +1186,60 @@
             window.appData.shops = window.appData.shops.filter(s => s.id !== shopId);
             if (window.deleteDbDoc) window.deleteDbDoc('ppt_shops', shopId);
             showNotification(`ลบร้านค้า "${target.name}" แล้ว`);
+            renderAll();
+        }
+
+        function createTrip() {
+            const time = document.getElementById('trip-time').value || '08:30';
+            const vehicle = document.getElementById('trip-vehicle').value.trim();
+            const itemType = document.getElementById('trip-item-type').value.trim();
+            const itemQty = document.getElementById('trip-item-qty').value.trim();
+            const shippingFee = Number(document.getElementById('trip-fee').value) || 0;
+
+            const driverRadio = document.querySelector('input[name="clerk-driver"]:checked');
+            const selectedShopChecks = Array.from(document.querySelectorAll('input[name="clerk-shop"]:checked'));
+
+            if (!vehicle) return showNotification('กรุณากรอกทะเบียนรถ');
+            if (!driverRadio) return showNotification('กรุณาเลือกคนขับรถ');
+            if (!itemType) return showNotification('กรุณากรอกชนิดสินค้า');
+            if (selectedShopChecks.length === 0) return showNotification('กรุณาติ๊กเลือกร้านค้าอย่างน้อย 1 ร้าน');
+
+            const driver = window.appData.drivers.find(d => d.id === driverRadio.value);
+            const shops = selectedShopChecks.map(cb => {
+                const s = window.appData.shops.find(x => x.id === cb.value);
+                return { id: cb.value, name: s ? s.name : 'ร้านค้า', delivered: false, deliveredAt: '', photoUrl: '' };
+            });
+
+            const newTrip = {
+                time,
+                vehicle,
+                driverId: driverRadio.value,
+                driverName: driver ? driver.name : 'คนขับ',
+                itemType,
+                itemQty,
+                shippingFee,
+                items: `${itemType} ${itemQty}`.trim(),
+                shops
+            };
+
+            const tempId = 't' + Date.now();
+            window.appData.trips.unshift({ id: tempId, ...newTrip });
+            if (window.saveToDb) {
+                window.saveToDb('ppt_trips', newTrip).then(realId => {
+                    if (realId) {
+                        const target = window.appData.trips.find(t => t.id === tempId);
+                        if (target) target.id = realId;
+                    }
+                });
+            }
+
+            document.getElementById('trip-vehicle').value = '';
+            document.getElementById('trip-item-type').value = '';
+            document.getElementById('trip-item-qty').value = '';
+            document.getElementById('trip-fee').value = '';
+            selectedShopChecks.forEach(cb => cb.checked = false);
+
+            showNotification(`บันทึกและเพิ่มรอบรถ ${vehicle} เรียบร้อยแล้ว`);
             renderAll();
         }
 
