@@ -609,42 +609,13 @@
         import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-        // ข้อมูลเริ่มต้น (ใช้งานได้ทันทีแม้ยังไม่ต่อ Firebase)
+        // ข้อมูลเริ่มต้นแบบค่าว่าง (ดึงข้อมูลจริงจากฐานข้อมูลกลาง Firebase เท่านั้น)
         window.appData = {
-            vehicles: [
-                { id: 'v1', type: 'กระบะตู้ทึบ', plate: 'บล 4821' },
-                { id: 'v2', type: 'รถ 6 ล้อ', plate: 'กข 1234' },
-                { id: 'v3', type: 'กระบะคอก', plate: 'บน 9012' }
-            ],
-            drivers: [
-                { id: 'd1', name: 'นายสมชาย ใจดี', ratingSum: 15, ratingCount: 3 },
-                { id: 'd2', name: 'นายวิชัย รักงาน', ratingSum: 10, ratingCount: 2 }
-            ],
-            shops: [
-                { id: 's1', name: 'ร้านเจริญค้าส่ง' },
-                { id: 's2', name: 'ร้านป้าศรีมินิมาร์ท' },
-                { id: 's3', name: 'ร้านรุ่งเรืองพาณิชย์' }
-            ],
-            trips: [
-                {
-                    id: 't1',
-                    time: '08:00',
-                    vehicle: 'กระบะตู้ทึบ • บล 4821',
-                    driverId: 'd1',
-                    driverName: 'นายสมชาย ใจดี',
-                    itemType: 'น้ำดื่ม',
-                    itemQty: '20 แพ็ค',
-                    shippingFee: 650,
-                    items: 'น้ำดื่ม 20 แพ็ค',
-                    shops: [
-                        { id: 's1', name: 'ร้านเจริญค้าส่ง', delivered: true, deliveredAt: '09:15 น.', photoUrl: '' },
-                        { id: 's2', name: 'ร้านป้าศรีมินิมาร์ท', delivered: false, deliveredAt: '', photoUrl: '' }
-                    ]
-                }
-            ],
-            fuelLogs: [
-                { id: 'f1', driverName: 'นายสมชาย ใจดี', vehicle: 'กระบะตู้ทึบ • บล 4821', fuelType: 'ดีเซล B7', liters: 38.5, amount: 1200, time: 'วันนี้ 07:45 น.' }
-            ],
+            vehicles: [],
+            drivers: [],
+            shops: [],
+            trips: [],
+            fuelLogs: [],
             locations: []
         };
 
@@ -658,11 +629,11 @@
             collections.forEach(col => {
                 onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', col), (snap) => {
                     const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                    if (col === 'ppt_vehicles' && items.length) window.appData.vehicles = items;
-                    if (col === 'ppt_drivers' && items.length) window.appData.drivers = items;
-                    if (col === 'ppt_shops' && items.length) window.appData.shops = items;
-                    if (col === 'ppt_trips' && items.length) window.appData.trips = items;
-                    if (col === 'ppt_fuel' && items.length) window.appData.fuelLogs = items;
+                    if (col === 'ppt_vehicles') window.appData.vehicles = items;
+                    if (col === 'ppt_drivers') window.appData.drivers = items;
+                    if (col === 'ppt_shops') window.appData.shops = items;
+                    if (col === 'ppt_trips') window.appData.trips = items;
+                    if (col === 'ppt_fuel') window.appData.fuelLogs = items;
                     if (col === 'ppt_locations') {
                         window.appData.locations = items;
                         if (typeof updateAllMaps === 'function') updateAllMaps();
@@ -771,6 +742,7 @@
         let photoTarget = { tripId: null, shopId: null };
         let gpsWatchId = null;
         let gpsActiveVehicle = null;
+        let wakeLockObj = null;
         let customerMap = null, clerkMap = null;
         let customerMarkers = {}, clerkMarkers = {};
         let customerMyPos = null, clerkMyPos = null;
@@ -966,7 +938,13 @@
         }
 
         function updateAllMaps() {
-            const activeLocs = (window.appData.locations || []).filter(l => l.active && l.lat && l.lng);
+            const nowMs = Date.now();
+            const MAX_AGE_MS = 30 * 60 * 1000; // ซ่อนอัตโนมัติถ้าขาดสัญญาณเกิน 30 นาที
+            const activeLocs = (window.appData.locations || []).filter(l => {
+                if (!l.active || !l.lat || !l.lng) return false;
+                if (l.updatedAtMs && (nowMs - l.updatedAtMs > MAX_AGE_MS)) return false;
+                return true;
+            });
             const legendHtml = activeLocs.length === 0
                 ? `<span class="text-slate-400">ยังไม่มีรถที่เปิดแชร์ตำแหน่ง GPS</span>`
                 : activeLocs.map(l => `
@@ -983,14 +961,17 @@
             const clerkList = document.getElementById('clerk-gps-vehicle-list');
             if (clerkList) {
                 clerkList.innerHTML = activeLocs.length === 0
-                    ? `<p class="text-[11px] text-slate-400 text-center py-2">ยังไม่มีคนขับกดเริ่มแชร์ตำแหน่ง GPS</p>`
+                    ? `<p class="text-[11px] text-slate-400 text-center py-2">ยังไม่มีรถที่กำลังส่งสัญญาณ GPS</p>`
                     : activeLocs.map(l => `
-                        <div class="flex items-center justify-between bg-blue-50/70 border border-blue-100 px-3 py-2 rounded-xl text-xs">
-                            <div>
-                                <p class="font-bold text-blue-900">🚚 ${l.vehicle} • ${l.driverName || 'คนขับ'}</p>
+                        <div class="flex items-center justify-between bg-blue-50/70 border border-blue-100 px-3 py-2 rounded-xl text-xs gap-2">
+                            <div class="min-w-0">
+                                <p class="font-bold text-blue-900 truncate">🚚 ${l.vehicle} • ${l.driverName || 'คนขับ'}</p>
                                 <p class="text-[10px] text-slate-500">พิกัด: ${Number(l.lat).toFixed(5)}, ${Number(l.lng).toFixed(5)} • อัปเดต ${l.updatedAt || '-'}</p>
                             </div>
-                            <button onclick="if(clerkMap){clerkMap.setView([${l.lat},${l.lng}],15);}" class="text-[10px] bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg">ดูบนแผนที่</button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="if(clerkMap){clerkMap.setView([${l.lat},${l.lng}],15);}" class="text-[10px] bg-blue-600 text-white font-bold px-2.5 py-1 rounded-lg">ดู</button>
+                                <button onclick="removeGpsLocation('${l.id}')" title="ลบสัญญาณที่ค้าง" class="text-[10px] bg-red-50 text-red-600 border border-red-200 font-bold px-2 py-1 rounded-lg">ลบ</button>
+                            </div>
                         </div>
                     `).join('');
             }
@@ -1031,20 +1012,25 @@
             const driverName = drvSel.options[drvSel.selectedIndex]?.text || 'คนขับ';
             gpsActiveVehicle = vehicle;
 
+            // เปิดใช้งาน Screen Wake Lock ป้องกันหน้าจอดับระหว่างส่ง GPS
+            if ('wakeLock' in navigator) {
+                navigator.wakeLock.request('screen').then(wl => { wakeLockObj = wl; }).catch(() => {});
+            }
+
             const docId = vehicle.replace(/[^a-zA-Z0-9ก-๙]/g, '_');
             document.getElementById('btn-start-gps').disabled = true;
             document.getElementById('btn-stop-gps').disabled = false;
             document.getElementById('gps-vehicle-select').disabled = true;
             const badge = document.getElementById('driver-gps-badge');
             badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-100 text-green-700 animate-pulse';
-            badge.innerText = 'กำลังติดตาม';
+            badge.innerText = 'กำลังติดตาม (กันจอดับ)';
 
             gpsWatchId = navigator.geolocation.watchPosition((pos) => {
                 const { latitude, longitude } = pos.coords;
                 const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' น.';
                 document.getElementById('driver-gps-coords').innerText = `${vehicle} • พิกัด: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (${timeStr})`;
 
-                const locObj = { id: docId, vehicle, driverName, lat: latitude, lng: longitude, active: true, updatedAt: timeStr };
+                const locObj = { id: docId, vehicle, driverName, lat: latitude, lng: longitude, active: true, updatedAt: timeStr, updatedAtMs: Date.now() };
                 const idx = window.appData.locations.findIndex(x => x.id === docId);
                 if (idx >= 0) window.appData.locations[idx] = locObj;
                 else window.appData.locations.push(locObj);
@@ -1055,15 +1041,19 @@
             }, () => {
                 showNotification('ไม่สามารถอ่านพิกัด GPS ได้ กรุณาอนุญาตตำแหน่ง');
                 stopGpsTracking();
-            }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 });
+            }, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 });
 
-            showNotification(`เริ่มติดตามตำแหน่ง ${vehicle} แล้ว`);
+            showNotification(`เริ่มติดตามตำแหน่ง ${vehicle} (เปิดกันจอดับแล้ว)`);
         }
 
         function stopGpsTracking() {
             if (gpsWatchId !== null) {
                 navigator.geolocation.clearWatch(gpsWatchId);
                 gpsWatchId = null;
+            }
+            if (wakeLockObj) {
+                wakeLockObj.release().catch(() => {});
+                wakeLockObj = null;
             }
             if (gpsActiveVehicle) {
                 const docId = gpsActiveVehicle.replace(/[^a-zA-Z0-9ก-๙]/g, '_');
@@ -1082,6 +1072,14 @@
             document.getElementById('driver-gps-coords').innerText = 'หยุดการติดตามตำแหน่งแล้ว';
             updateAllMaps();
             showNotification('หยุดติดตามตำแหน่งแล้ว');
+        }
+
+        function removeGpsLocation(docId) {
+            window.appData.locations = (window.appData.locations || []).filter(l => l.id !== docId);
+            try { localStorage.setItem('ppt_locations_cache', JSON.stringify(window.appData.locations)); } catch (e) {}
+            if (window.deleteDbDoc) window.deleteDbDoc('ppt_locations', docId);
+            updateAllMaps();
+            showNotification('ลบสัญญาณ GPS ที่ค้างออกจากระบบแล้ว');
         }
 
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
