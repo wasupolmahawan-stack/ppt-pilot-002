@@ -289,7 +289,8 @@
                     <!-- เลือกคนขับ (ติ๊กถูก / Radio) -->
                     <div>
                         <label class="text-[11px] font-semibold text-slate-600">เลือกคนขับรถ</label>
-                        <div id="clerk-select-driver" class="mt-1 grid grid-cols-2 gap-1.5 max-h-24 overflow-y-auto">
+                        <input id="clerk-search-driver" type="text" oninput="renderClerkView()" placeholder="พิมพ์ค้นหาชื่อคนขับ..." class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <div id="clerk-select-driver" class="mt-1.5 grid grid-cols-2 gap-1.5 max-h-24 overflow-y-auto">
                             <!-- เรนเดอร์ด้วย JS -->
                         </div>
                     </div>
@@ -313,7 +314,8 @@
                     <!-- เลือกร้านค้าที่จะส่ง (ติ๊กถูกหลายร้านได้) -->
                     <div>
                         <label class="text-[11px] font-semibold text-slate-600">ติ๊กเลือกร้านค้าที่จะจัดส่ง</label>
-                        <div id="clerk-select-shops" class="mt-1 bg-slate-50 border border-slate-200 rounded-xl p-2.5 max-h-28 overflow-y-auto space-y-1">
+                        <input id="clerk-search-shop" type="text" oninput="renderClerkView()" placeholder="พิมพ์ค้นหาชื่อร้านค้า..." class="w-full mt-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-blue-500">
+                        <div id="clerk-select-shops" class="mt-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5 max-h-28 overflow-y-auto space-y-1">
                             <!-- เรนเดอร์ด้วย JS -->
                         </div>
                     </div>
@@ -438,13 +440,30 @@
                             <input id="drv-fuel-vehicle" type="text" placeholder="เช่น บล 4821" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                         </div>
                         <div>
+                            <label class="text-[11px] text-slate-500">ชนิดน้ำมัน</label>
+                            <select id="drv-fuel-type" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800">
+                                <option value="ดีเซล B7">ดีเซล B7</option>
+                                <option value="ดีเซล B20">ดีเซล B20</option>
+                                <option value="ดีเซลพรีเมียม">ดีเซลพรีเมียม</option>
+                                <option value="แก๊สโซฮอล์ 95">แก๊สโซฮอล์ 95</option>
+                                <option value="แก๊สโซฮอล์ 91">แก๊สโซฮอล์ 91</option>
+                                <option value="เบนซิน 95">เบนซิน 95</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-[11px] text-slate-500">จำนวนลิตร</label>
+                            <input id="drv-fuel-liters" type="number" step="0.01" placeholder="เช่น 35.5" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                        </div>
+                        <div>
                             <label class="text-[11px] text-slate-500">จำนวนเงิน (บาท)</label>
                             <input id="drv-fuel-amount" type="number" placeholder="เช่น 1000" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                         </div>
                     </div>
                     <div>
-                        <label class="text-[11px] text-slate-500">เลขไมล์ล่าสุด (กม.)</label>
-                        <input id="drv-fuel-mileage" type="number" placeholder="เช่น 125400" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                        <label class="text-[11px] text-slate-500">วันที่และเวลา</label>
+                        <input id="drv-fuel-datetime" type="datetime-local" class="w-full mt-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                     </div>
                     <button onclick="addFuelLog()" class="w-full bg-slate-800 hover:bg-slate-900 text-white py-2.5 rounded-xl text-xs font-bold transition">
                         บันทึกข้อมูลเติมน้ำมัน
@@ -601,7 +620,7 @@
                 }
             ],
             fuelLogs: [
-                { id: 'f1', driverName: 'นายสมชาย ใจดี', vehicle: 'บล 4821', amount: 1200, mileage: 124500, time: 'วันนี้ 07:45 น.' }
+                { id: 'f1', driverName: 'นายสมชาย ใจดี', vehicle: 'บล 4821', fuelType: 'ดีเซล B7', liters: 38.5, amount: 1200, time: 'วันนี้ 07:45 น.' }
             ],
             locations: []
         };
@@ -1060,13 +1079,15 @@
             list.innerHTML = filtered.length === 0
                 ? `<p class="text-xs text-center text-slate-400 py-4">ไม่พบข้อมูลรอบส่ง</p>`
                 : filtered.map(t => `
-                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-100 space-y-2">
-                        <div class="flex justify-between items-start">
-                            <div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-blue-100 space-y-2.5">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="space-y-1">
                                 <span class="text-[10px] bg-blue-50 text-blue-700 font-bold px-2 py-0.5 rounded-full">ออกรถ ${t.time} น.</span>
-                                <h4 class="font-bold text-sm text-slate-800 mt-1">รถ ${t.vehicle} • ${t.driverName}</h4>
-                                <p class="text-[11px] text-slate-500">สินค้า: ${t.itemType || t.items} ${t.itemQty ? `(${t.itemQty})` : ''}</p>
-                                ${t.shippingFee ? `<p class="text-[11px] font-bold text-blue-700">ค่าขนส่ง: ฿${Number(t.shippingFee).toLocaleString()}</p>` : ''}
+                                <h4 class="font-bold text-sm text-slate-800">รถ ${t.vehicle} • ${t.driverName}</h4>
+                                <div class="text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100 space-y-0.5">
+                                    <p><span class="font-semibold text-slate-500">สินค้าที่ส่ง:</span> ${t.itemType || t.items} ${t.itemQty ? `• ${t.itemQty}` : ''}</p>
+                                    <p><span class="font-semibold text-slate-500">ราคาค่าขนส่ง:</span> <span class="font-bold text-blue-700">฿${Number(t.shippingFee || 0).toLocaleString()}</span></p>
+                                </div>
                             </div>
                         </div>
                         <div class="space-y-1.5 pt-2 border-t border-slate-100">
@@ -1162,40 +1183,31 @@
             renderAll();
         }
 
-        function createTrip() {
-            const time = document.getElementById('trip-time').value;
-            const vehicle = document.getElementById('trip-vehicle').value.trim();
-            const itemType = document.getElementById('trip-item-type').value.trim();
-            const itemQty = document.getElementById('trip-item-qty').value.trim();
-            const shippingFee = document.getElementById('trip-fee').value;
-            const items = `${itemType} ${itemQty}`.trim();
-            const driverRadio = document.querySelector('input[name="clerk-driver"]:checked');
-            const shopChecks = Array.from(document.querySelectorAll('input[name="clerk-shop"]:checked'));
+        function deleteTrip(tripId) {
+            const target = window.appData.trips.find(t => t.id === tripId);
+            if (!target) return;
+            window.appData.trips = window.appData.trips.filter(t => t.id !== tripId);
+            if (window.deleteDbDoc) window.deleteDbDoc('ppt_trips', tripId);
+            showNotification(`ลบรอบการส่งรถ ${target.vehicle} แล้ว`);
+            renderAll();
+        }
 
-            if (!vehicle || !itemType || !itemQty || !driverRadio || shopChecks.length === 0) {
-                return showNotification('กรุณากรอกข้อมูล ชนิด/จำนวนสินค้า เลือกคนขับ และติ๊กเลือกร้านค้า');
-            }
-            const driver = window.appData.drivers.find(d => d.id === driverRadio.value);
-            const shops = shopChecks.map(ch => {
-                const s = window.appData.shops.find(x => x.id === ch.value);
-                return { id: s.id, name: s.name, delivered: false, deliveredAt: '', photoUrl: '' };
-            });
-
-            const tripObj = { time, vehicle, driverId: driver.id, driverName: driver.name, itemType, itemQty, shippingFee: Number(shippingFee || 0), items, shops };
-            window.appData.trips.unshift({ id: 't' + Date.now(), ...tripObj });
-            window.saveToDb('ppt_trips', tripObj);
-
-            document.getElementById('trip-vehicle').value = '';
-            document.getElementById('trip-item-type').value = '';
-            document.getElementById('trip-item-qty').value = '';
-            document.getElementById('trip-fee').value = '';
-            showNotification('เพิ่มรอบรถและส่งงานให้คนขับแล้ว');
+        function deleteFuelLog(fuelId) {
+            const target = window.appData.fuelLogs.find(f => f.id === fuelId);
+            if (!target) return;
+            window.appData.fuelLogs = window.appData.fuelLogs.filter(f => f.id !== fuelId);
+            if (window.deleteDbDoc) window.deleteDbDoc('ppt_fuel', fuelId);
+            showNotification(`ลบบันทึกเติมน้ำมันรถ ${target.vehicle} แล้ว`);
             renderAll();
         }
 
         function renderClerkView() {
-            // รายชื่อคนขับแบบติ๊กเลือก
-            document.getElementById('clerk-select-driver').innerHTML = window.appData.drivers.map((d, i) => `
+            // รายชื่อคนขับแบบติ๊กเลือก (รองรับพิมพ์ค้นหา)
+            const driverQuery = (document.getElementById('clerk-search-driver')?.value || '').trim().toLowerCase();
+            const filteredDrivers = window.appData.drivers.filter(d => !driverQuery || d.name.toLowerCase().includes(driverQuery));
+            document.getElementById('clerk-select-driver').innerHTML = filteredDrivers.length === 0
+                ? `<p class="col-span-2 text-[10px] text-slate-400 text-center py-2">ไม่พบชื่อคนขับ</p>`
+                : filteredDrivers.map((d, i) => `
                 <div class="flex items-center justify-between gap-1 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
                     <label class="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1">
                         <input type="radio" name="clerk-driver" value="${d.id}" ${i === 0 ? 'checked' : ''} class="accent-blue-600 shrink-0">
@@ -1207,8 +1219,12 @@
                 </div>
             `).join('');
 
-            // รายชื่อร้านค้าแบบติ๊กถูก
-            document.getElementById('clerk-select-shops').innerHTML = window.appData.shops.map(s => `
+            // รายชื่อร้านค้าแบบติ๊กถูก (รองรับพิมพ์ค้นหา)
+            const shopQuery = (document.getElementById('clerk-search-shop')?.value || '').trim().toLowerCase();
+            const filteredShops = window.appData.shops.filter(s => !shopQuery || s.name.toLowerCase().includes(shopQuery));
+            document.getElementById('clerk-select-shops').innerHTML = filteredShops.length === 0
+                ? `<p class="text-[10px] text-slate-400 text-center py-2">ไม่พบชื่อร้านค้า</p>`
+                : filteredShops.map(s => `
                 <div class="flex items-center justify-between gap-2 text-xs text-slate-700 py-1">
                     <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
                         <input type="checkbox" name="clerk-shop" value="${s.id}" class="w-4 h-4 accent-blue-600 rounded shrink-0">
@@ -1221,11 +1237,18 @@
             `).join('');
 
             // รายการรอบรถ
-            document.getElementById('clerk-trips-list').innerHTML = window.appData.trips.map(t => `
+            document.getElementById('clerk-trips-list').innerHTML = window.appData.trips.length === 0
+                ? `<p class="text-xs text-center text-slate-400 py-3">ยังไม่มีบันทึกรอบการส่ง</p>`
+                : window.appData.trips.map(t => `
                 <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 space-y-2">
-                    <div class="flex justify-between items-center">
+                    <div class="flex justify-between items-center gap-2">
                         <span class="text-xs font-bold text-blue-700">ออก ${t.time} น. • รถ ${t.vehicle}</span>
-                        <span class="text-[11px] font-semibold text-slate-600">${t.driverName}</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-[11px] font-semibold text-slate-600">${t.driverName}</span>
+                            <button type="button" onclick="deleteTrip('${t.id}')" title="ลบรอบการส่ง" class="text-red-400 hover:text-red-600 bg-red-50 p-1 rounded-lg">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
                     <p class="text-[11px] text-slate-500">ชนิด: ${t.itemType || t.items} ${t.itemQty ? `• จำนวน: ${t.itemQty}` : ''} ${t.shippingFee ? `• ค่าส่ง: ฿${Number(t.shippingFee).toLocaleString()}` : ''}</p>
                     <div class="space-y-1.5 pt-1">
@@ -1248,13 +1271,21 @@
             `).join('');
 
             // รายการเติมน้ำมัน
-            document.getElementById('clerk-fuel-list').innerHTML = window.appData.fuelLogs.map(f => `
-                <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs">
-                    <div>
-                        <p class="font-bold text-slate-800">${f.driverName} (${f.vehicle})</p>
-                        <p class="text-[10px] text-slate-500">${f.time} • ไมล์ ${Number(f.mileage).toLocaleString()} กม.</p>
+            document.getElementById('clerk-fuel-list').innerHTML = window.appData.fuelLogs.length === 0
+                ? `<p class="text-xs text-center text-slate-400 py-2">ยังไม่มีบันทึกการเติมน้ำมัน</p>`
+                : window.appData.fuelLogs.map(f => `
+                <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-xs gap-2">
+                    <div class="min-w-0">
+                        <p class="font-bold text-slate-800 truncate">${f.driverName} (${f.vehicle})</p>
+                        <p class="text-[10px] text-slate-500">${f.time}</p>
+                        <p class="text-[10px] text-blue-700 font-semibold">${f.fuelType || 'ไม่ระบุชนิด'} • ${f.liters ? `${f.liters} ลิตร` : '-'}</p>
                     </div>
-                    <span class="font-bold text-blue-700">฿${Number(f.amount).toLocaleString()}</span>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-bold text-blue-700">฿${Number(f.amount).toLocaleString()}</span>
+                        <button type="button" onclick="deleteFuelLog('${f.id}')" title="ลบบันทึกเติมน้ำมัน" class="text-red-400 hover:text-red-600 bg-red-50 p-1 rounded-lg">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
                 </div>
             `).join('');
         }
@@ -1369,26 +1400,39 @@
 
         function addFuelLog() {
             const vehicle = document.getElementById('drv-fuel-vehicle').value.trim();
+            const fuelType = document.getElementById('drv-fuel-type').value;
+            const liters = document.getElementById('drv-fuel-liters').value;
             const amount = document.getElementById('drv-fuel-amount').value;
-            const mileage = document.getElementById('drv-fuel-mileage').value;
-            if (!vehicle || !amount || !mileage) return showNotification('กรุณากรอกข้อมูลเติมน้ำมันให้ครบ');
+            const dtVal = document.getElementById('drv-fuel-datetime').value;
+            if (!vehicle || !liters || !amount) return showNotification('กรุณากรอกทะเบียนรถ จำนวนลิตร และจำนวนเงินให้ครบ');
 
             const sel = document.getElementById('active-driver-select');
             const driverName = sel.options[sel.selectedIndex]?.text || 'คนขับ';
-            const now = new Date();
+            let formattedTime = '';
+            if (dtVal) {
+                const dt = new Date(dtVal);
+                formattedTime = dt.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) + ' ' +
+                    dt.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+            } else {
+                const now = new Date();
+                formattedTime = 'วันนี้ ' + now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+            }
+
             const log = {
                 driverName,
                 vehicle,
+                fuelType,
+                liters: Number(liters),
                 amount: Number(amount),
-                mileage: Number(mileage),
-                time: 'วันนี้ ' + now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.'
+                time: formattedTime
             };
             window.appData.fuelLogs.unshift({ id: 'f' + Date.now(), ...log });
             window.saveToDb('ppt_fuel', log);
 
             document.getElementById('drv-fuel-vehicle').value = '';
+            document.getElementById('drv-fuel-liters').value = '';
             document.getElementById('drv-fuel-amount').value = '';
-            document.getElementById('drv-fuel-mileage').value = '';
+            document.getElementById('drv-fuel-datetime').value = '';
             showNotification('ลงบันทึกการเติมน้ำมันเรียบร้อยแล้ว');
             renderAll();
         }
